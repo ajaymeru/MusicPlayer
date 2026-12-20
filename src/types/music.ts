@@ -2,7 +2,7 @@ export type TrackSource = 'local' | 'online';
 
 export type ThemeMode = 'dark' | 'light' | 'system';
 
-export type AccentPreset = 'mint' | 'violet' | 'coral' | 'cyan' | 'amber';
+export type AccentPreset = 'mint' | 'violet' | 'coral' | 'cyan' | 'amber' | 'indigo';
 
 export type RepeatMode = 'off' | 'all' | 'one';
 

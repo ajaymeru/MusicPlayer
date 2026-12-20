@@ -5,6 +5,19 @@
   "apkUrl": "https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk",
   "releases": [
     {
+      "version": "1.0.2",
+      "buildNumber": 3,
+      "date": "2026-12-20",
+      "title": "Added Indigo Pulse accent color",
+      "summary": "Added Indigo Pulse accent color",
+      "added": [],
+      "changed": [
+        "Added Indigo Pulse accent color"
+      ],
+      "fixed": [],
+      "removed": []
+    },
+    {
       "version": "1.0.1",
       "buildNumber": 2,
       "date": "2026-12-20",

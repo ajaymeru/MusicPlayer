@@ -29,6 +29,7 @@ const ACCENT_OPTIONS: Array<{ id: AccentPreset; label: string; swatch: string }>
   { id: 'coral', label: 'Sunset Coral', swatch: '#e11d48' },
   { id: 'cyan', label: 'Cyan Wave', swatch: '#0284c7' },
   { id: 'amber', label: 'Amber Gold', swatch: '#d97706' },
+  { id: 'indigo', label: 'Indigo Pulse', swatch: '#4f46e5' },
 ];
 
 const THEME_OPTIONS: Array<{ id: ThemeMode; label: string; icon: typeof Sun }> = [

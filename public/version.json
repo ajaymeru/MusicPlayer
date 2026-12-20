@@ -1,22 +1,14 @@
 {
-  "version": "1.0.1",
-  "buildNumber": 2,
+  "version": "1.0.2",
+  "buildNumber": 3,
   "downloadUrl": "https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk",
   "changelogUrl": "https://musicplayer-phi-rouge.vercel.app/releases.html",
-  "notes": "Fixed CORS and build-number mismatch preventing the Update Available modal from appearing on older devices, and bumped release version to v1.0.1.",
-  "added": [
-    "Added consistent release keystore signing support in GitHub Actions so future updates install smoothly in-place without uninstalling.",
-    "Added npm run bump script and CORS headers on /version.json for reliable update detection."
-  ],
+  "notes": "Added Indigo Pulse accent color",
+  "added": [],
   "changed": [
-    "Yes, Update Now now opens the latest SoundVault.apk download cleanly in Android's browser instead of requesting high-risk unknown-app-installer privileges.",
-    "Bumped app version from v1.0.0 to v1.0.1 (Build #2)."
+    "Added Indigo Pulse accent color"
   ],
-  "fixed": [
-    "Removed REQUEST_INSTALL_PACKAGES permission (the #1 trigger causing Google Play Protect 'Harmful app blocked' warnings on sideloaded APKs).",
-    "Disabled ProGuard minification in release builds so Capacitor native plugins keep working cleanly.",
-    "Fixed buildNumber defaulting to 0 on Vercel deployments."
-  ],
+  "fixed": [],
   "removed": [],
-  "updatedAt": "2026-12-20T07:52:34.504Z"
+  "updatedAt": "2026-12-20T08:23:06.152Z"
 }

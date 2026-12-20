@@ -138,6 +138,14 @@
   --on-accent: #1f1402;
 }
 
+[data-theme='dark'][data-accent='indigo'] {
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-soft: rgba(99, 102, 241, 0.18);
+  --accent-glow: rgba(99, 102, 241, 0.34);
+  --on-accent: #eef2ff;
+}
+
 // -----------------------------------------------------------------------------
 // Selectable Accent Presets (Light)
 // -----------------------------------------------------------------------------
@@ -178,5 +186,13 @@
   --accent-hover: #b45309;
   --accent-soft: rgba(217, 119, 6, 0.14);
   --accent-glow: rgba(217, 119, 6, 0.24);
+  --on-accent: #ffffff;
+}
+
+[data-theme='light'][data-accent='indigo'] {
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: rgba(79, 70, 229, 0.12);
+  --accent-glow: rgba(79, 70, 229, 0.22);
   --on-accent: #ffffff;
 }
