@@ -94,6 +94,9 @@ const commitsHtml = recentCommits.length
 
 const generatedAt = new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
 
+const releaseVersion = latestRelease.version || pkg.version;
+const cacheBustedApkUrl = `${changelog.apkUrl}?v=${encodeURIComponent(releaseVersion)}&b=${buildNumber}`;
+
 const html = `<!doctype html>
 <html lang="en" data-theme="light">
 <head>
@@ -345,7 +348,7 @@ const html = `<!doctype html>
       <h1>What&apos;s New in SoundVault</h1>
       <p>${escapeHtml(changelog.tagline)} Track every release, new feature, fix, and removal before updating.</p>
       <div class="hero-actions">
-        <a class="btn-primary" href="${escapeHtml(changelog.apkUrl)}">Download Latest APK (v${escapeHtml(latestRelease.version)}${buildNumber > 0 ? ` #${buildNumber}` : ''})</a>
+        <a class="btn-primary" href="${escapeHtml(cacheBustedApkUrl)}">Download Latest APK (v${escapeHtml(releaseVersion)}${buildNumber > 0 ? ` #${buildNumber}` : ''})</a>
         <a class="btn-secondary" href="/">Open Web Preview</a>
       </div>
     </section>
@@ -449,9 +452,9 @@ fs.writeFileSync(path.join(publicDir, 'releases.html'), html, 'utf8');
 
 // Also write public/version.json so Vercel ALWAYS exposes the latest version publicly
 const versionPayload = {
-  version: latestRelease.version || pkg.version,
+  version: releaseVersion,
   buildNumber,
-  downloadUrl: changelog.apkUrl,
+  downloadUrl: cacheBustedApkUrl,
   changelogUrl: `${changelog.vercelUrl}/releases.html`,
   notes: latestRelease.summary || latestRelease.title,
   added: latestRelease.added || [],

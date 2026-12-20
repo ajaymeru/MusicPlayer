@@ -72,6 +72,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globIgnores: ['**/releases.html', '**/version.json'],
+        navigateFallbackDenylist: [/^\/releases\.html/, /^\/version\.json/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,

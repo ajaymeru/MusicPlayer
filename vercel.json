@@ -22,6 +22,12 @@
         { "key": "Cache-Control", "value": "no-store, max-age=0" },
         { "key": "Content-Type", "value": "application/json" }
       ]
+    },
+    {
+      "source": "/releases.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, max-age=0" }
+      ]
     }
   ]
 }
