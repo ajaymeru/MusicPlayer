@@ -1,16 +1,16 @@
 {
-  "version": "1.0.4",
-  "buildNumber": 5,
-  "downloadUrl": "https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk?v=1.0.4&b=5",
+  "version": "1.0.5",
+  "buildNumber": 6,
+  "downloadUrl": "https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk?v=1.0.5&b=6",
   "changelogUrl": "https://musicplayer-phi-rouge.vercel.app/releases.html",
-  "notes": "Removed the Remember Playback Speed toggle from Settings; playback speed now always resets to 1x on app launch.",
+  "notes": "Disabled stale Service Worker caching inside the native Android APK so updates appear immediately on first open without having to close and reopen the app.",
   "added": [],
   "changed": [
-    "Playback speed now always starts at 1x on app launch."
+    "Moved PWA Service Worker registration into main.tsx so it runs on Web/Vercel PWA only."
   ],
-  "fixed": [],
-  "removed": [
-    "Removed Remember Playback Speed toggle from Settings and app preferences."
+  "fixed": [
+    "Fixed updated Android APKs showing old cached UI until the app was closed and reopened."
   ],
-  "updatedAt": "2026-12-20T08:58:06.568Z"
+  "removed": [],
+  "updatedAt": "2026-12-20T09:05:35.674Z"
 }

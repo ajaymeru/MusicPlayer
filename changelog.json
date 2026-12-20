@@ -5,6 +5,21 @@
   "apkUrl": "https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk",
   "releases": [
     {
+      "version": "1.0.5",
+      "buildNumber": 6,
+      "date": "2026-12-20",
+      "title": "Instant update reflection without reopening app",
+      "summary": "Disabled stale Service Worker caching inside the native Android APK so updates appear immediately on first open without having to close and reopen the app.",
+      "added": [],
+      "changed": [
+        "Moved PWA Service Worker registration into main.tsx so it runs on Web/Vercel PWA only."
+      ],
+      "fixed": [
+        "Fixed updated Android APKs showing old cached UI until the app was closed and reopened."
+      ],
+      "removed": []
+    },
+    {
       "version": "1.0.4",
       "buildNumber": 5,
       "date": "2026-12-20",

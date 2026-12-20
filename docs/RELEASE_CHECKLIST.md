@@ -89,5 +89,6 @@ git push origin main
   - `KEY_PASSWORD`
 - **Never change `applicationId`** (`com.soundvault.player`) in `capacitor.config.ts` / `android/app/build.gradle` or Android will treat updates as a separate app.
 - **Keep `minifyEnabled false`** in `android/app/build.gradle` release build so Capacitor native plugins keep working.
+- **Keep `injectRegister: false`** in `vite.config.ts` so the native Android APK unregisters old Service Workers and loads fresh APK bundles immediately on first open (while Web PWA keeps offline caching).
 - **Keep `releases.html` and `version.json`** in `globIgnores` + `navigateFallbackDenylist` (`vite.config.ts`) and `Cache-Control: no-store` (`vercel.json`).
 - **Keep `Access-Control-Allow-Origin: *`** on `/version.json` in `vercel.json` so Android WebView can read it cleanly.
