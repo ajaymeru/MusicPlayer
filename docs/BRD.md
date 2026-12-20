@@ -259,9 +259,9 @@ A clean, crisp **Light-first** interface (with an optional OLED Dark mode in Set
 | :--- | :--- | :--- | :--- |
 | **Electric Mint** *(Default)* | `#10D98A` | `#059669` | Modern, energetic, calm |
 | **Royal Violet** | `#8B5CF6` | `#7C3AED` | Atmospheric, studio feel |
-| **Sunset Coral** | `#FB7185` | `#E11D48` | Warm, expressive |
 | **Cyan Wave** | `#22D3EE` | `#0284C7` | Clean, crisp, airy |
 | **Amber Gold** | `#FBBF24` | `#D97706` | Vintage hi-fi warmth |
+| **Indigo Pulse** | `#6366F1` | `#4F46E5` | Bold, modern depth |
 
 ### 6.3 Typography
 

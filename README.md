@@ -31,7 +31,7 @@ See the full requirements and design system in [docs/BRD.md](docs/BRD.md).
 - **Two-Tier Up Next Queue** — Spotify-style separation of manual queue (*Play Next* / *Add to Queue*) vs. context queue, drag-and-drop reordering, clear queue, and *Save Queue as Playlist*.
 - **Playlists & Favorites** — CRUD with auto 2×2 collage artwork, smart shortcuts, M3U export, and JSON playlist backup export/import.
 - **Sleep Timer** — presets (`5–60 min`), custom duration, *End of Current Track*, exact clock time stop, gentle fade-out, live countdown indicator, and timestamp-based protection against mobile timer throttling.
-- **Midnight Studio Theme System** — Dark (OLED default), Light, and System modes plus 5 accent presets (`Electric Mint`, `Royal Violet`, `Sunset Coral`, `Cyan Wave`, `Amber Gold`).
+- **Light Theme Default & Accent Presets** — Light (default), Dark, and System modes plus 5 accent presets (`Electric Mint`, `Royal Violet`, `Cyan Wave`, `Amber Gold`, `Indigo Pulse`).
 
 ## Tech Stack
 - **React 19 + TypeScript + Vite**

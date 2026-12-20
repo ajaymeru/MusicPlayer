@@ -26,7 +26,6 @@ import styles from './SettingsView.module.scss';
 const ACCENT_OPTIONS: Array<{ id: AccentPreset; label: string; swatch: string }> = [
   { id: 'mint', label: 'Electric Mint', swatch: '#059669' },
   { id: 'violet', label: 'Royal Violet', swatch: '#7c3aed' },
-  { id: 'coral', label: 'Sunset Coral', swatch: '#e11d48' },
   { id: 'cyan', label: 'Cyan Wave', swatch: '#0284c7' },
   { id: 'amber', label: 'Amber Gold', swatch: '#d97706' },
   { id: 'indigo', label: 'Indigo Pulse', swatch: '#4f46e5' },

@@ -114,14 +114,6 @@
   --on-accent: #f5f3ff;
 }
 
-[data-theme='dark'][data-accent='coral'] {
-  --accent: #fb7185;
-  --accent-hover: #f43f5e;
-  --accent-soft: rgba(251, 113, 133, 0.16);
-  --accent-glow: rgba(251, 113, 133, 0.34);
-  --on-accent: #22060c;
-}
-
 [data-theme='dark'][data-accent='cyan'] {
   --accent: #22d3ee;
   --accent-hover: #06b6d4;
@@ -162,14 +154,6 @@
   --accent-hover: #6d28d9;
   --accent-soft: rgba(124, 58, 237, 0.12);
   --accent-glow: rgba(124, 58, 237, 0.22);
-  --on-accent: #ffffff;
-}
-
-[data-theme='light'][data-accent='coral'] {
-  --accent: #e11d48;
-  --accent-hover: #be123c;
-  --accent-soft: rgba(225, 29, 72, 0.12);
-  --accent-glow: rgba(225, 29, 72, 0.22);
   --on-accent: #ffffff;
 }
 

@@ -79,7 +79,11 @@ export const useSettingsStore = create<SettingsStore>((set, get) => {
 
     hydrate: async () => {
       const saved = await getKV<Partial<AppSettings>>(STORAGE_KEY, {});
-      const merged: AppSettings = { ...DEFAULT_SETTINGS, ...saved };
+      const validAccents: AccentPreset[] = ['mint', 'violet', 'cyan', 'amber', 'indigo'];
+      const accentPreset: AccentPreset = validAccents.includes(saved.accentPreset as AccentPreset)
+        ? (saved.accentPreset as AccentPreset)
+        : 'mint';
+      const merged: AppSettings = { ...DEFAULT_SETTINGS, ...saved, accentPreset };
       set({ ...merged, hydrated: true });
       applyThemeToDom(merged.theme, merged.accentPreset);
 

@@ -1,14 +1,16 @@
 {
-  "version": "1.0.2",
-  "buildNumber": 3,
+  "version": "1.0.3",
+  "buildNumber": 4,
   "downloadUrl": "https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk",
   "changelogUrl": "https://musicplayer-phi-rouge.vercel.app/releases.html",
-  "notes": "Added Indigo Pulse accent color",
+  "notes": "Removed the Sunset Coral accent preset and added a safe fallback to Electric Mint for older saved preferences.",
   "added": [],
-  "changed": [
-    "Added Indigo Pulse accent color"
+  "changed": [],
+  "fixed": [
+    "Safely resets removed accent presets to Electric Mint on app startup."
   ],
-  "fixed": [],
-  "removed": [],
-  "updatedAt": "2026-12-20T08:23:06.152Z"
+  "removed": [
+    "Removed Sunset Coral accent color preset from Settings and design tokens."
+  ],
+  "updatedAt": "2026-12-20T08:38:52.975Z"
 }

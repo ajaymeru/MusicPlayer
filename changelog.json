@@ -5,6 +5,21 @@
   "apkUrl": "https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk",
   "releases": [
     {
+      "version": "1.0.3",
+      "buildNumber": 4,
+      "date": "2026-12-20",
+      "title": "Removed Sunset Coral accent color",
+      "summary": "Removed the Sunset Coral accent preset and added a safe fallback to Electric Mint for older saved preferences.",
+      "added": [],
+      "changed": [],
+      "fixed": [
+        "Safely resets removed accent presets to Electric Mint on app startup."
+      ],
+      "removed": [
+        "Removed Sunset Coral accent color preset from Settings and design tokens."
+      ]
+    },
+    {
       "version": "1.0.2",
       "buildNumber": 3,
       "date": "2026-12-20",
