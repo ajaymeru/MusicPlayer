@@ -1,0 +1,316 @@
+package com.soundvault.player;
+
+import android.Manifest;
+import android.content.ContentResolver;
+import android.content.ContentUris;
+import android.content.Intent;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.MediaStore;
+import android.provider.Settings;
+import android.util.Base64;
+import android.util.Size;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+@CapacitorPlugin(
+    name = "LocalAudioScanner",
+    permissions = {
+        @Permission(
+            alias = "mediaAudio",
+            strings = { Manifest.permission.READ_MEDIA_AUDIO }
+        ),
+        @Permission(
+            alias = "legacyStorage",
+            strings = { Manifest.permission.READ_EXTERNAL_STORAGE }
+        )
+    }
+)
+public class LocalAudioScannerPlugin extends Plugin {
+
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
+    private String getActivePermissionAlias() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+            ? "mediaAudio"
+            : "legacyStorage";
+    }
+
+    private JSObject buildPermissionResult(PermissionState state) {
+        JSObject result = new JSObject();
+        boolean granted = state == PermissionState.GRANTED;
+        result.put("granted", granted);
+        if (granted) {
+            result.put("state", "granted");
+        } else if (state == PermissionState.DENIED) {
+            result.put("state", "denied");
+        } else {
+            result.put("state", "prompt");
+        }
+        return result;
+    }
+
+    @PluginMethod
+    public void checkAudioPermission(PluginCall call) {
+        PermissionState state = getPermissionState(getActivePermissionAlias());
+        call.resolve(buildPermissionResult(state));
+    }
+
+    @PluginMethod
+    public void requestAudioPermission(PluginCall call) {
+        String alias = getActivePermissionAlias();
+        if (getPermissionState(alias) == PermissionState.GRANTED) {
+            call.resolve(buildPermissionResult(PermissionState.GRANTED));
+            return;
+        }
+        requestPermissionForAlias(alias, call, "audioPermissionCallback");
+    }
+
+    @PermissionCallback
+    private void audioPermissionCallback(PluginCall call) {
+        PermissionState state = getPermissionState(getActivePermissionAlias());
+        call.resolve(buildPermissionResult(state));
+    }
+
+    @PluginMethod
+    public void openAppSettings(PluginCall call) {
+        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+        Uri uri = Uri.fromParts("package", getContext().getPackageName(), null);
+        intent.setData(uri);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(intent);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void scanDeviceAudio(PluginCall call) {
+        String alias = getActivePermissionAlias();
+        if (getPermissionState(alias) != PermissionState.GRANTED) {
+            call.reject("Audio storage permission not granted", "PERMISSION_DENIED");
+            return;
+        }
+
+        executor.execute(() -> {
+            try {
+                JSArray tracks = queryMediaStoreAudio();
+                JSObject response = new JSObject();
+                response.put("tracks", tracks);
+                response.put("count", tracks.length());
+                call.resolve(response);
+            } catch (Exception e) {
+                call.reject("Failed to scan device audio: " + e.getMessage(), "SCAN_ERROR", e);
+            }
+        });
+    }
+
+    private JSArray queryMediaStoreAudio() {
+        JSArray tracks = new JSArray();
+        ContentResolver resolver = getContext().getContentResolver();
+        Uri collection = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+            ? MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
+            : MediaStore.Audio.Media.EXTERNAL_CONTENT_URI;
+
+        List<String> projectionList = new ArrayList<>();
+        projectionList.add(MediaStore.Audio.Media._ID);
+        projectionList.add(MediaStore.Audio.Media.TITLE);
+        projectionList.add(MediaStore.Audio.Media.ARTIST);
+        projectionList.add(MediaStore.Audio.Media.ALBUM);
+        projectionList.add(MediaStore.Audio.Media.ALBUM_ID);
+        projectionList.add(MediaStore.Audio.Media.DURATION);
+        projectionList.add(MediaStore.Audio.Media.SIZE);
+        projectionList.add(MediaStore.Audio.Media.MIME_TYPE);
+        projectionList.add(MediaStore.Audio.Media.DISPLAY_NAME);
+        projectionList.add(MediaStore.Audio.Media.DATE_ADDED);
+        projectionList.add(MediaStore.Audio.Media.TRACK);
+        projectionList.add(MediaStore.Audio.Media.YEAR);
+        projectionList.add(MediaStore.Audio.Media.DATA);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            projectionList.add(MediaStore.Audio.Media.RELATIVE_PATH);
+        }
+
+        String[] projection = projectionList.toArray(new String[0]);
+        // Include all audio files >= 5 seconds across every folder (Music, Download, WhatsApp Audio, etc.)
+        String selection = MediaStore.Audio.Media.DURATION + " >= ?";
+        String[] selectionArgs = new String[] { "5000" };
+        String sortOrder = MediaStore.Audio.Media.DATE_ADDED + " DESC";
+
+        Map<Long, String> albumArtCache = new HashMap<>();
+
+        try (Cursor cursor = resolver.query(collection, projection, selection, selectionArgs, sortOrder)) {
+            if (cursor == null) return tracks;
+
+            int idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID);
+            int titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE);
+            int artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST);
+            int albumCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM);
+            int albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID);
+            int durationCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION);
+            int sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE);
+            int mimeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.MIME_TYPE);
+            int nameCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DISPLAY_NAME);
+            int dateCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED);
+            int trackCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK);
+            int yearCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.YEAR);
+            int dataCol = cursor.getColumnIndex(MediaStore.Audio.Media.DATA);
+            int relPathCol = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                ? cursor.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH)
+                : -1;
+
+            while (cursor.moveToNext()) {
+                long mediaId = cursor.getLong(idCol);
+                String localPath = dataCol >= 0 ? cursor.getString(dataCol) : null;
+                if (localPath == null || localPath.isEmpty()) continue;
+
+                // Skip hidden/trashed files
+                if (localPath.contains("/.")) continue;
+
+                File f = new File(localPath);
+                if (!f.exists()) continue;
+
+                String folderPath = extractFolderPath(
+                    relPathCol >= 0 ? cursor.getString(relPathCol) : null,
+                    localPath
+                );
+
+                String rawTitle = cursor.getString(titleCol);
+                String displayName = cursor.getString(nameCol);
+                if (displayName == null || displayName.isEmpty()) {
+                    displayName = f.getName();
+                }
+                String title = (rawTitle != null && !rawTitle.trim().isEmpty())
+                    ? rawTitle.trim()
+                    : stripExtension(displayName);
+
+                String rawArtist = cursor.getString(artistCol);
+                String artist = (rawArtist == null || rawArtist.trim().isEmpty() || "<unknown>".equalsIgnoreCase(rawArtist.trim()))
+                    ? "Unknown Artist"
+                    : rawArtist.trim();
+
+                String rawAlbum = cursor.getString(albumCol);
+                String album = (rawAlbum == null || rawAlbum.trim().isEmpty() || "<unknown>".equalsIgnoreCase(rawAlbum.trim()))
+                    ? "Single / Unknown Album"
+                    : rawAlbum.trim();
+
+                long albumId = cursor.getLong(albumIdCol);
+                double durationSec = Math.max(0, cursor.getLong(durationCol) / 1000.0);
+                long sizeBytes = Math.max(0, cursor.getLong(sizeCol));
+                String mimeType = cursor.getString(mimeCol);
+                long dateAddedMs = cursor.getLong(dateCol) * 1000L;
+                int rawTrack = cursor.getInt(trackCol);
+                int trackNo = rawTrack >= 1000 ? rawTrack % 1000 : rawTrack;
+                int year = cursor.getInt(yearCol);
+
+                Uri contentUri = ContentUris.withAppendedId(collection, mediaId);
+
+                JSObject obj = new JSObject();
+                obj.put("id", "ms_" + mediaId);
+                obj.put("title", title);
+                obj.put("artist", artist);
+                obj.put("album", album);
+                obj.put("duration", durationSec);
+                obj.put("folderPath", folderPath);
+                obj.put("fileName", displayName);
+                obj.put("mimeType", mimeType != null ? mimeType : "audio/mpeg");
+                obj.put("sizeBytes", sizeBytes);
+                obj.put("localPath", localPath);
+                obj.put("contentUri", contentUri.toString());
+                obj.put("addedAt", dateAddedMs > 0 ? dateAddedMs : System.currentTimeMillis());
+                if (trackNo > 0) obj.put("trackNumber", trackNo);
+                if (year > 0) obj.put("year", year);
+
+                String art = resolveAlbumArt(resolver, contentUri, albumId, albumArtCache);
+                if (art != null) {
+                    obj.put("coverDataUrl", art);
+                }
+
+                tracks.put(obj);
+            }
+        }
+
+        return tracks;
+    }
+
+    private String resolveAlbumArt(
+        ContentResolver resolver,
+        Uri trackUri,
+        long albumId,
+        Map<Long, String> cache
+    ) {
+        if (albumId > 0 && cache.containsKey(albumId)) {
+            return cache.get(albumId);
+        }
+
+        String dataUrl = null;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                Bitmap bmp = resolver.loadThumbnail(trackUri, new Size(256, 256), null);
+                if (bmp != null) {
+                    ByteArrayOutputStream out = new ByteArrayOutputStream();
+                    bmp.compress(Bitmap.CompressFormat.JPEG, 78, out);
+                    String encoded = Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+                    dataUrl = "data:image/jpeg;base64," + encoded;
+                    bmp.recycle();
+                }
+            } catch (Exception ignored) {
+                // Track has no embedded or cached album thumbnail
+            }
+        }
+
+        if (albumId > 0) {
+            cache.put(albumId, dataUrl);
+        }
+        return dataUrl;
+    }
+
+    private String extractFolderPath(String relativePath, String localPath) {
+        if (relativePath != null && !relativePath.trim().isEmpty()) {
+            String cleaned = relativePath.trim();
+            while (cleaned.endsWith("/")) {
+                cleaned = cleaned.substring(0, cleaned.length() - 1);
+            }
+            if (!cleaned.isEmpty()) {
+                return cleaned.replace("/", " / ");
+            }
+        }
+
+        File parent = new File(localPath).getParentFile();
+        if (parent != null) {
+            String p = parent.getAbsolutePath();
+            String marker = "/storage/emulated/0/";
+            int idx = p.indexOf(marker);
+            if (idx >= 0) {
+                return p.substring(idx + marker.length()).replace("/", " / ");
+            }
+            return parent.getName();
+        }
+        return "Device Audio";
+    }
+
+    private String stripExtension(String name) {
+        int dot = name.lastIndexOf('.');
+        return dot > 0 ? name.substring(0, dot) : name;
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        executor.shutdownNow();
+        super.handleOnDestroy();
+    }
+}

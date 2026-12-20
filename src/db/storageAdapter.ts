@@ -1,4 +1,5 @@
 import { db } from './database';
+import { toPlayableNativeUrl } from '@/native/localAudioScanner';
 import type { StorageInfo, Track } from '@/types/music';
 
 const AUDIO_DIR = 'soundvault-audio';
@@ -234,6 +235,15 @@ export interface ResolvedPlaybackSource {
 export async function resolveTrackPlaybackSource(track: Track): Promise<ResolvedPlaybackSource> {
   if (track.source === 'online' && track.remoteUrl) {
     return { url: track.remoteUrl, revoke: () => undefined };
+  }
+
+  // Native Android MediaStore playback (direct from phone storage, zero copying)
+  if (track.storageType === 'mediastore') {
+    const url = toPlayableNativeUrl(track.localPath, track.contentUri);
+    if (!url) {
+      throw new Error(`Unable to locate "${track.title}" on device storage.`);
+    }
+    return { url, revoke: () => undefined };
   }
 
   // Live zero-copy FileSystemFileHandle playback

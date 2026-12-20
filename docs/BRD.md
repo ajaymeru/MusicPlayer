@@ -7,7 +7,7 @@
 | **Date** | December 20, 2026 |
 | **Status** | Approved — In Development |
 | **Scope** | **Mode 1: Local / Offline Music Player (PWA)** *(Mode 2: Online Mode deferred to Phase 2)* |
-| **Target Platforms** | Mobile-first Progressive Web App (Android Chrome/Edge, iOS Safari), responsive on Desktop |
+| **Target Platforms** | **Dual Target:** Native Android APK via **Capacitor** (`READ_MEDIA_AUDIO` + `MediaStore`) **and** Mobile-first PWA on Vercel (Web/iOS fallback) |
 | **Inspiration** | Spotify (UX & Queue clarity), Apple Music (Typography & Now Playing polish), Musicolet / Oto Music (Offline-first library, Sleep Timer & Folder views) |
 
 ---
@@ -77,8 +77,8 @@ Modern mobile music apps either lock basic features (skipping, queues, ad-free l
 
 | ID | Requirement | Description | Priority |
 | :--- | :--- | :--- | :---: |
-| `FR-001` | **First-Launch Permission Gate** | When no music permission/folder has been granted and the library is empty, show a focused full-screen permission prompt explaining why audio file access is needed (100% local, zero uploads, zero ads) with primary CTA **Allow Access to Music Files** and secondary options (**Choose Songs Manually** / **Skip for Now**). | P0 |
-| `FR-002` | **Live Folder Permission & Handle Persistence** | On browsers supporting the **File System Access API** (`showDirectoryPicker`), persist the granted `FileSystemDirectoryHandle` (and per-track `FileSystemFileHandle`s) in IndexedDB so audio streams **directly from device storage** without duplicating large files inside browser storage. | P0 |
+| `FR-001` | **First-Launch Native OS Permission Popup** | On **Android (Capacitor APK)**, automatically triggers the native OS permission dialog (`READ_MEDIA_AUDIO` on Android 13+, `READ_EXTERNAL_STORAGE` on Android 12 and below) on first open. On Web/iOS PWA, displays a guided permission gate with folder/file selection fallback. | P0 |
+| `FR-002` | **Automatic Phone Folder Scan (`MediaStore`)** | Once the user taps **Allow** on Android, a native Capacitor `LocalAudioScanner` plugin queries `MediaStore.Audio.Media` automatically across **every phone folder** (`Music`, `Download`, `WhatsApp Audio`, `Recordings`, etc.) with real folder names, album art thumbnails, and zero file copying. On Chromium web, persists a `FileSystemDirectoryHandle` in IndexedDB. | P0 |
 | `FR-003` | **Auto-Rescan & Sync** | When permission is `'granted'`, automatically scan the connected folder (recursively across subfolders) on open to index new audio files and prune removed ones; expose a manual **Rescan Folder** button in Settings and Library. | P0 |
 | `FR-004` | **One-Tap Re-Permission Prompt** | If the browser resets folder read permission across restarts (`queryPermission` returns `'prompt'`), show a clean one-tap **Reconnect / Re-Allow Access** banner or prompt calling `requestPermission({ mode: 'read' })` without making the user re-pick the folder. | P0 |
 | `FR-005` | **Cross-Platform Fallback (iOS Safari / Mobile)** | On mobile browsers without `showDirectoryPicker`, the same permission button seamlessly opens the native folder/file picker (`webkitdirectory` / `accept="audio/*"`), persists files in OPFS/IndexedDB with `navigator.storage.persist()`, and marks onboarding complete so the user isn't re-prompted on every open. | P0 |

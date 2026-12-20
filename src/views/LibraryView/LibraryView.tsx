@@ -16,6 +16,7 @@ import {
 import { CoverArt, PlaylistCollage } from '@/components/common/CoverArt';
 import { TrackRow } from '@/components/tracks/TrackRow';
 import { useImportMusic } from '@/hooks/useImportMusic';
+import { isNativeAndroid } from '@/native/localAudioScanner';
 import { useLibraryStore } from '@/store/libraryStore';
 import { usePlayerStore } from '@/store/playerStore';
 import { useQueueStore } from '@/store/queueStore';
@@ -49,6 +50,7 @@ export function LibraryView() {
   const linkedFolder = useLibraryStore((s) => s.linkedFolder);
   const isImporting = useLibraryStore((s) => s.isImporting);
   const rescanLinkedFolder = useLibraryStore((s) => s.rescanLinkedFolder);
+  const scanNativeDeviceAudio = useLibraryStore((s) => s.scanNativeDeviceAudio);
   const showToast = useUIStore((s) => s.showToast);
   const ignoreShortUnder = useSettingsStore((s) => s.ignoreShortClipsUnderSeconds);
   const playTrackInContext = usePlayerStore((s) => s.playTrackInContext);
@@ -223,20 +225,22 @@ export function LibraryView() {
       <div className={styles.headerRow}>
         <h1 className={styles.title}>Library</h1>
         <div className={styles.headerActions}>
-          {linkedFolder && (
+          {(linkedFolder || isNativeAndroid()) && (
             <button
               type="button"
               className={styles.smallBtn}
               disabled={isImporting}
               onClick={async () => {
-                const res = await rescanLinkedFolder(false);
+                const res = isNativeAndroid()
+                  ? await scanNativeDeviceAudio(false)
+                  : await rescanLinkedFolder(false);
                 if (res) {
                   const removedPart = res.removed ? `, ${res.removed} removed` : '';
                   showToast(`Synced: ${res.added} added${removedPart}`, 'success');
                 }
               }}
-              aria-label="Rescan linked music folder"
-              title={`Rescan "${linkedFolder.name}"`}
+              aria-label="Rescan music library"
+              title={`Rescan "${linkedFolder?.name ?? 'All Device Music'}"`}
             >
               <RefreshCw size={15} />
               <span>Sync</span>

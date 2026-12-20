@@ -47,7 +47,7 @@ export function App() {
     return null;
   }
 
-  if (permissionState === 'not_granted') {
+  if (permissionState === 'not_granted' || permissionState === 'denied') {
     return (
       <>
         <PermissionGate />

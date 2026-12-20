@@ -1,19 +1,25 @@
+import { useEffect, useRef } from 'react';
 import {
   FolderCheck,
   FolderOpen,
   Music,
   RefreshCw,
+  Settings,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { supportsDirectoryPicker } from '@/db/storageAdapter';
 import { useImportMusic } from '@/hooks/useImportMusic';
+import { isNativeAndroid } from '@/native/localAudioScanner';
 import { useLibraryStore } from '@/store/libraryStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUIStore } from '@/store/uiStore';
 import styles from './PermissionGate.module.scss';
 
 export function PermissionGate() {
+  const permissionState = useLibraryStore((s) => s.permissionState);
+  const requestNativeAudioAccess = useLibraryStore((s) => s.requestNativeAudioAccess);
+  const openNativeAppSettings = useLibraryStore((s) => s.openNativeAppSettings);
   const grantFolderPermission = useLibraryStore((s) => s.grantFolderPermission);
   const isImporting = useLibraryStore((s) => s.isImporting);
   const importProgress = useLibraryStore((s) => s.importProgress);
@@ -21,9 +27,29 @@ export function PermissionGate() {
   const showToast = useUIStore((s) => s.showToast);
   const { openFilePicker, openFolderPicker, renderInputs } = useImportMusic();
 
+  const nativeAndroid = isNativeAndroid();
   const hasLiveFolderApi = supportsDirectoryPicker();
+  const autoPromptedRef = useRef(false);
+
+  // On installed Android APK, trigger the real OS permission popup automatically once on launch
+  useEffect(() => {
+    if (nativeAndroid && permissionState === 'not_granted' && !autoPromptedRef.current) {
+      autoPromptedRef.current = true;
+      void requestNativeAudioAccess();
+    }
+  }, [nativeAndroid, permissionState, requestNativeAudioAccess]);
 
   const handleAllowClick = async () => {
+    if (nativeAndroid) {
+      const res = await requestNativeAudioAccess();
+      if (res === 'granted') {
+        showToast('Audio access granted! Loading your phone music...', 'success');
+      } else {
+        showToast('Please allow music & audio permission in the popup or App Settings.', 'warning');
+      }
+      return;
+    }
+
     if (!hasLiveFolderApi) {
       openFolderPicker();
       return;
@@ -39,7 +65,6 @@ export function PermissionGate() {
         'success'
       );
     } else if (res.status === 'unsupported') {
-      // Seamless fallback when mobile browser rejects or lacks showDirectoryPicker
       openFolderPicker();
     } else if (res.status === 'denied') {
       showToast('Permission was not granted. Please allow access to scan music.', 'warning');
@@ -66,10 +91,11 @@ export function PermissionGate() {
           <FolderOpen size={40} />
         </div>
 
-        <h1 className={styles.title}>Allow Access to Your Music</h1>
+        <h1 className={styles.title}>Allow Access to Music &amp; Audio</h1>
         <p className={styles.subtitle}>
-          To play your offline songs like a local phone music player, allow SoundVault to access
-          your music folder.
+          {nativeAndroid
+            ? 'Grant storage permission once so SoundVault automatically loads every song and folder on your phone — just like a built-in music player.'
+            : 'To play your offline songs like a local phone music player, allow SoundVault to access your music folder.'}
         </p>
 
         <ul className={styles.features}>
@@ -88,10 +114,16 @@ export function PermissionGate() {
             </span>
             <div>
               <strong>
-                {hasLiveFolderApi ? 'Live Folder Sync' : 'Offline Library Persistence'}
+                {nativeAndroid
+                  ? 'Automatic Phone Folder Scan'
+                  : hasLiveFolderApi
+                  ? 'Live Folder Sync'
+                  : 'Offline Library Persistence'}
               </strong>
               <small>
-                {hasLiveFolderApi
+                {nativeAndroid
+                  ? 'Finds Music, Downloads, WhatsApp Audio & all subfolders automatically with zero copying.'
+                  : hasLiveFolderApi
                   ? 'Plays directly from your Music folder and detects new songs automatically.'
                   : 'Saves your chosen music securely offline inside app storage for instant playback.'}
               </small>
@@ -113,7 +145,10 @@ export function PermissionGate() {
             <RefreshCw size={20} className={styles.spin} />
             <div className={styles.scanMeta}>
               <strong>
-                Scanning {importProgress.total > 0 ? `${importProgress.current}/${importProgress.total}` : 'folder...'}
+                Scanning{' '}
+                {importProgress.total > 0
+                  ? `${importProgress.current}/${importProgress.total}`
+                  : 'device folders...'}
               </strong>
               <small>{importProgress.fileName}</small>
             </div>
@@ -122,17 +157,34 @@ export function PermissionGate() {
           <div className={styles.actions}>
             <button type="button" className={styles.primaryBtn} onClick={() => void handleAllowClick()}>
               <FolderOpen size={20} />
-              <span>Allow Music Folder Access</span>
+              <span>
+                {nativeAndroid ? 'Allow Music & Audio Access' : 'Allow Music Folder Access'}
+              </span>
             </button>
 
-            <button type="button" className={styles.secondaryBtn} onClick={openFilePicker}>
-              <Music size={18} />
-              <span>Choose Songs Manually</span>
-            </button>
+            {nativeAndroid && permissionState === 'denied' && (
+              <button
+                type="button"
+                className={styles.secondaryBtn}
+                onClick={() => void openNativeAppSettings()}
+              >
+                <Settings size={18} />
+                <span>Open App Permissions Settings</span>
+              </button>
+            )}
 
-            <button type="button" className={styles.skipBtn} onClick={handleSkip}>
-              Skip for now
-            </button>
+            {!nativeAndroid && (
+              <>
+                <button type="button" className={styles.secondaryBtn} onClick={openFilePicker}>
+                  <Music size={18} />
+                  <span>Choose Songs Manually</span>
+                </button>
+
+                <button type="button" className={styles.skipBtn} onClick={handleSkip}>
+                  Skip for now
+                </button>
+              </>
+            )}
           </div>
         )}
       </div>

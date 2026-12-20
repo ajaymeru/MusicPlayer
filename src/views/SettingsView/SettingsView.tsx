@@ -14,6 +14,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { getStorageInfo, supportsDirectoryPicker } from '@/db/storageAdapter';
+import { isNativeAndroid } from '@/native/localAudioScanner';
 import { exportPlaylistsAsJson, parsePlaylistBackup } from '@/services/backupService';
 import { useLibraryStore } from '@/store/libraryStore';
 import { usePlayerStore } from '@/store/playerStore';
@@ -60,12 +61,15 @@ export function SettingsView() {
   const grantFolderPermission = useLibraryStore((s) => s.grantFolderPermission);
   const reconnectFolderPermission = useLibraryStore((s) => s.reconnectFolderPermission);
   const rescanLinkedFolder = useLibraryStore((s) => s.rescanLinkedFolder);
+  const scanNativeDeviceAudio = useLibraryStore((s) => s.scanNativeDeviceAudio);
+  const openNativeAppSettings = useLibraryStore((s) => s.openNativeAppSettings);
   const disconnectLinkedFolder = useLibraryStore((s) => s.disconnectLinkedFolder);
   const importPlaylistsBatch = useLibraryStore((s) => s.importPlaylistsBatch);
   const clearLibrary = useLibraryStore((s) => s.clearLibrary);
   const stopAndClear = usePlayerStore((s) => s.stopAndClear);
   const showToast = useUIStore((s) => s.showToast);
 
+  const nativeAndroid = isNativeAndroid();
   const hasLiveFolderApi = supportsDirectoryPicker();
 
   const handleLinkFolder = async () => {
@@ -83,6 +87,14 @@ export function SettingsView() {
   };
 
   const handleRescan = async () => {
+    if (nativeAndroid) {
+      const res = await scanNativeDeviceAudio(false);
+      if (res) {
+        const removedPart = res.removed ? `, ${res.removed} removed` : '';
+        showToast(`Synced: ${res.added} added${removedPart}`, 'success');
+      }
+      return;
+    }
     if (permissionState === 'prompt') {
       const p = await reconnectFolderPermission();
       if (p !== 'granted') return;
@@ -276,26 +288,39 @@ export function SettingsView() {
                 disabled={isImporting}
               >
                 <RefreshCw size={16} />
-                <span>{permissionState === 'prompt' ? 'Allow Access' : 'Rescan Folder'}</span>
+                <span>{permissionState === 'prompt' ? 'Allow Access' : 'Rescan Device'}</span>
               </button>
-              <button
-                type="button"
-                className={styles.actionBtn}
-                onClick={() => void handleLinkFolder()}
-              >
-                <FolderOpen size={16} />
-                <span>Change Folder</span>
-              </button>
+              {nativeAndroid ? (
+                <button
+                  type="button"
+                  className={styles.actionBtn}
+                  onClick={() => void openNativeAppSettings()}
+                >
+                  <FolderOpen size={16} />
+                  <span>App Permissions</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.actionBtn}
+                  onClick={() => void handleLinkFolder()}
+                >
+                  <FolderOpen size={16} />
+                  <span>Change Folder</span>
+                </button>
+              )}
             </div>
 
-            <button
-              type="button"
-              className={styles.dangerBtn}
-              onClick={() => void handleDisconnect()}
-            >
-              <Unlink size={16} />
-              <span>Disconnect Folder</span>
-            </button>
+            {!nativeAndroid && (
+              <button
+                type="button"
+                className={styles.dangerBtn}
+                onClick={() => void handleDisconnect()}
+              >
+                <Unlink size={16} />
+                <span>Disconnect Folder</span>
+              </button>
+            )}
           </>
         ) : (
           <div className={styles.settingBlock}>

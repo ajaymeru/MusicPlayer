@@ -15,6 +15,7 @@ import {
   type DirectoryPickerWindow,
 } from '@/db/storageAdapter';
 import { isSupportedAudioFile, parseAudioMetadata } from '@/services/metadataParser';
+import { isNativeAndroid, LocalAudioScanner } from '@/native/localAudioScanner';
 import type {
   ImportProgress,
   ImportResult,
@@ -81,6 +82,9 @@ interface LibraryStore {
   linkedFolder: LinkedFolderInfo | null;
 
   hydrate: () => Promise<void>;
+  requestNativeAudioAccess: () => Promise<'granted' | 'denied'>;
+  scanNativeDeviceAudio: (quiet?: boolean) => Promise<ImportResult | null>;
+  openNativeAppSettings: () => Promise<void>;
   grantFolderPermission: () => Promise<{ status: 'granted' | 'cancelled' | 'unsupported' | 'denied'; result?: ImportResult }>;
   reconnectFolderPermission: () => Promise<'granted' | 'denied'>;
   rescanLinkedFolder: (quiet?: boolean) => Promise<ImportResult | null>;
@@ -113,6 +117,45 @@ export const useLibraryStore = create<LibraryStore>((set, get) => ({
   linkedFolder: null,
 
   hydrate: async () => {
+    // On Native Android APK (Capacitor), check real OS READ_MEDIA_AUDIO / READ_EXTERNAL_STORAGE permission
+    if (isNativeAndroid()) {
+      const [tracks, playlists] = await Promise.all([
+        db.tracks.orderBy('addedAt').reverse().toArray(),
+        db.playlists.orderBy('updatedAt').reverse().toArray(),
+      ]);
+
+      try {
+        const perm = await LocalAudioScanner.checkAudioPermission();
+        if (perm.granted) {
+          set({
+            tracks,
+            playlists,
+            hydrated: true,
+            permissionState: 'granted',
+            linkedFolder: {
+              name: 'All Device Music',
+              lastSyncedAt: Date.now(),
+              trackCount: tracks.length,
+            },
+          });
+          // Automatically sync every audio folder on the phone!
+          void get().scanNativeDeviceAudio(true);
+          return;
+        }
+
+        set({
+          tracks,
+          playlists,
+          hydrated: true,
+          permissionState: perm.state === 'denied' ? 'denied' : 'not_granted',
+        });
+        return;
+      } catch {
+        set({ tracks, playlists, hydrated: true, permissionState: 'not_granted' });
+        return;
+      }
+    }
+
     const [tracks, playlists, dirHandle, linkedMeta] = await Promise.all([
       db.tracks.orderBy('addedAt').reverse().toArray(),
       db.playlists.orderBy('updatedAt').reverse().toArray(),
@@ -141,6 +184,146 @@ export const useLibraryStore = create<LibraryStore>((set, get) => ({
     // Silently sync newly added/deleted songs when permission is already granted
     if (dirHandle && permissionState === 'granted') {
       void get().rescanLinkedFolder(true);
+    }
+  },
+
+  requestNativeAudioAccess: async () => {
+    if (!isNativeAndroid()) return 'denied';
+    try {
+      const res = await LocalAudioScanner.requestAudioPermission();
+      if (res.granted) {
+        useSettingsStore.getState().setHasCompletedPermissionOnboarding(true);
+        set({ permissionState: 'granted' });
+        await get().scanNativeDeviceAudio(false);
+        return 'granted';
+      }
+      set({ permissionState: res.state === 'denied' ? 'denied' : 'not_granted' });
+      return 'denied';
+    } catch {
+      set({ permissionState: 'denied' });
+      return 'denied';
+    }
+  },
+
+  scanNativeDeviceAudio: async (quiet = false) => {
+    if (!isNativeAndroid()) return null;
+
+    set({
+      isImporting: true,
+      importProgress: quiet
+        ? null
+        : { current: 0, total: 0, fileName: 'Scanning all phone music folders...' },
+    });
+
+    const result: ImportResult = {
+      added: 0,
+      removed: 0,
+      skippedDuplicates: 0,
+      failed: 0,
+      failedNames: [],
+    };
+
+    try {
+      const scanned = await LocalAudioScanner.scanDeviceAudio();
+      const existingTracks = get().tracks;
+      const existingById = new Map(existingTracks.map((t) => [t.id, t]));
+      const seenIds = new Set<string>();
+      const upsertedTracks: Track[] = [];
+
+      for (const nt of scanned.tracks) {
+        seenIds.add(nt.id);
+        const prev = existingById.get(nt.id);
+        if (prev) {
+          // Preserve user's favorite, playCount, lastPlayedAt while refreshing file metadata
+          const updated: Track = {
+            ...prev,
+            title: nt.title,
+            artist: nt.artist,
+            album: nt.album,
+            duration: nt.duration,
+            folderPath: nt.folderPath,
+            fileName: nt.fileName,
+            localPath: nt.localPath,
+            contentUri: nt.contentUri,
+            storageType: 'mediastore',
+            coverDataUrl: nt.coverDataUrl ?? prev.coverDataUrl,
+          };
+          upsertedTracks.push(updated);
+          result.skippedDuplicates++;
+        } else {
+          upsertedTracks.push({
+            id: nt.id,
+            source: 'local',
+            title: nt.title,
+            artist: nt.artist,
+            album: nt.album,
+            year: nt.year,
+            trackNumber: nt.trackNumber,
+            duration: nt.duration,
+            folderPath: nt.folderPath,
+            fileName: nt.fileName,
+            mimeType: nt.mimeType,
+            sizeBytes: nt.sizeBytes,
+            storageKey: nt.id,
+            storageType: 'mediastore',
+            localPath: nt.localPath,
+            contentUri: nt.contentUri,
+            coverDataUrl: nt.coverDataUrl,
+            isFavorite: false,
+            playCount: 0,
+            addedAt: nt.addedAt,
+            fingerprint: `${nt.fileName.toLowerCase()}::${nt.sizeBytes}::${nt.localPath}`,
+          });
+          result.added++;
+        }
+      }
+
+      if (upsertedTracks.length > 0) {
+        await db.tracks.bulkPut(upsertedTracks);
+      }
+
+      // Remove MediaStore tracks that were deleted from the phone
+      const removedIds: string[] = [];
+      for (const prev of existingTracks) {
+        if (prev.storageType === 'mediastore' && !seenIds.has(prev.id)) {
+          await db.tracks.delete(prev.id);
+          removedIds.push(prev.id);
+        }
+      }
+      result.removed = removedIds.length;
+
+      const keptManual = existingTracks.filter((t) => t.storageType !== 'mediastore');
+      const nextTracks = [...upsertedTracks, ...keptManual].sort(
+        (a, b) => b.addedAt - a.addedAt
+      );
+
+      const linkedInfo: LinkedFolderInfo = {
+        name: 'All Device Music',
+        lastSyncedAt: Date.now(),
+        trackCount: scanned.count,
+      };
+      await setKV(LINKED_META_KEY, linkedInfo);
+
+      set({
+        tracks: nextTracks,
+        linkedFolder: linkedInfo,
+        permissionState: 'granted',
+      });
+    } catch {
+      result.failed++;
+    } finally {
+      set({ isImporting: false, importProgress: null });
+    }
+
+    return result;
+  },
+
+  openNativeAppSettings: async () => {
+    if (!isNativeAndroid()) return;
+    try {
+      await LocalAudioScanner.openAppSettings();
+    } catch {
+      // Ignore
     }
   },
 

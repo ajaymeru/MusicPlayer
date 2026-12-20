@@ -16,13 +16,14 @@ export type SortDirection = 'asc' | 'desc';
 
 export type SleepTimerMode = 'duration' | 'clock' | 'end_of_track';
 
-export type StorageKind = 'opfs' | 'indexeddb' | 'handle';
+export type StorageKind = 'opfs' | 'indexeddb' | 'handle' | 'mediastore';
 
 export type PermissionState =
   | 'unknown'
   | 'not_granted'
   | 'granted'
   | 'prompt'
+  | 'denied'
   | 'fallback_ready';
 
 export interface LinkedFolderInfo {
@@ -48,6 +49,8 @@ export interface Track {
   sizeBytes: number;
   storageKey: string;
   storageType?: StorageKind;
+  localPath?: string; // Native Android file path (MediaStore)
+  contentUri?: string; // Native Android content:// URI (MediaStore)
   coverDataUrl?: string; // Resized inline data URL thumbnail for instant offline rendering
   coverDominantColor?: string;
   isFavorite: boolean;
