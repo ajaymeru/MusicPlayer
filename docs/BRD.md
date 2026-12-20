@@ -81,7 +81,7 @@ Modern mobile music apps either lock basic features (skipping, queues, ad-free l
 | :--- | :--- | :--- | :---: |
 | `FR-001` | **First-Launch Native OS Permission Popup** | On **Android (Capacitor APK)**, immediately triggers the native OS permission dialog (`READ_MEDIA_AUDIO` on Android 13+, `READ_EXTERNAL_STORAGE` on Android 12 and below) — *"Allow SoundVault to access music and other audio files on this device? [Allow] [Don't allow]"* — with **no manual Import buttons** anywhere in the native UI. | P0 |
 | `FR-002` | **Automatic Phone Folder Scan (`MediaStore` + `ContentObserver`)** | Once the user taps **Allow**, the native `LocalAudioScanner` plugin queries `MediaStore.Audio.Media` (`DURATION >= 5000 AND SIZE > 0`) across **every phone folder** (`Music`, `Download`, `WhatsApp Audio`, `Recordings`, etc.) using `RELATIVE_PATH`, cached album-art thumbnails, and zero file copying. A native **`ContentObserver`** watches `MediaStore` so newly downloaded or deleted songs update automatically — or show a clean *"No songs found"* empty state if the phone has none. | P0 |
-| `FR-003` | **Auto-Rescan & Sync** | When permission is `'granted'`, automatically scan the connected folder (recursively across subfolders) on open to index new audio files and prune removed ones; expose a manual **Rescan Folder** button in Settings and Library. | P0 |
+| `FR-003` | **Auto-Rescan & Sync (No Manual Sync Button)** | When permission is `'granted'`, automatically updates the library whenever songs are added or deleted via Android's live **`ContentObserver`** and on app resume (`visibilitychange`). No manual Sync/Rescan button is shown in the native Android UI. | P0 |
 | `FR-004` | **One-Tap Re-Permission Prompt** | If the browser resets folder read permission across restarts (`queryPermission` returns `'prompt'`), show a clean one-tap **Reconnect / Re-Allow Access** banner or prompt calling `requestPermission({ mode: 'read' })` without making the user re-pick the folder. | P0 |
 | `FR-005` | **Cross-Platform Fallback (iOS Safari / Mobile)** | On mobile browsers without `showDirectoryPicker`, the same permission button seamlessly opens the native folder/file picker (`webkitdirectory` / `accept="audio/*"`), persists files in OPFS/IndexedDB with `navigator.storage.persist()`, and marks onboarding complete so the user isn't re-prompted on every open. | P0 |
 | `FR-006` | **Revoke / Change Music Folder** | Users can switch to a different music folder or revoke/disconnect the linked folder from Settings at any time. | P1 |
@@ -100,7 +100,7 @@ Modern mobile music apps either lock basic features (skipping, queues, ad-free l
 | `FR-108` | **Sorting & Filtering** | Sort lists by Title (A–Z / Z–A), Artist, Album, Duration, Date Added, and Play Count. Filter out very short clips (optional threshold, e.g., `< 15s` ringtones/voice notes). | P1 |
 | `FR-109` | **Remove Tracks from Library** | Delete individual or multiple tracks from the app's local storage (releasing disk space) with confirmation dialog. | P0 |
 | `FR-110` | **Inline Tag Editing** | Edit basic local metadata (Title, Artist, Album, Custom Cover) inside the app's database without altering original device files. | P2 |
-| `FR-111` | **Storage Usage Meter** | Show total app storage used vs. estimated browser quota (`navigator.storage.estimate()`) in Settings. | P1 |
+| `FR-111` | **Storage Usage Meter** | *Removed from Settings* — on Android, audio streams directly from `MediaStore` with zero duplicate local file storage. | — |
 
 ### 4.2 Audio Playback Engine & Controls
 
@@ -110,7 +110,7 @@ Modern mobile music apps either lock basic features (skipping, queues, ad-free l
 | `FR-202` | **Seek Bar / Scrubber** | Smooth interactive progress bar showing elapsed time, remaining/total duration, and drag-to-seek preview. | P0 |
 | `FR-203` | **Shuffle Mode** | Non-destructive shuffle toggle that preserves the original queue order when disabled. | P0 |
 | `FR-204` | **Repeat Modes** | Cycle between **Off**, **Repeat All (Queue/Playlist)**, and **Repeat One**. | P0 |
-| `FR-205` | **Lock-Screen & OS Controls** | Integrate the **Media Session API** so title, artist, album, cover art, play/pause, skip, and seek appear in the mobile notification shade, lock screen, Bluetooth devices, and smartwatches. | P0 |
+| `FR-205` | **Lock-Screen & Notification Controls** | Native Android **`MusicNotificationService`** (`MediaSessionCompat` + `NotificationCompat.MediaStyle` foreground service with `foregroundServiceType="mediaPlayback"`) displays title, artist, album art, live seek bar, and **Previous / Play-Pause / Next** controls in the notification shade & lock screen. Web PWA uses the browser **Media Session API**. | P0 |
 | `FR-206` | **Resume Last Session** | Persist active track, queue, and playback position (`currentTime`) across app restarts; load paused at last position. | P0 |
 | `FR-207` | **Playback Speed** | Adjust playback rate (`0.5x`, `0.75x`, `1.0x`, `1.25x`, `1.5x`, `2.0x`) per session or globally. | P1 |
 | `FR-208` | **Smooth Transitions / Crossfade** | Optional fade-in/out on play/pause and optional crossfade duration (`0–12s`) or gapless-style preloading between consecutive tracks. | P2 |
@@ -176,11 +176,12 @@ Core user requirement — designed for effortless bedtime use:
 
 | ID | Requirement | Description | Priority |
 | :--- | :--- | :--- | :---: |
-| `FR-801` | **Theme Mode** | Switch between **Dark (OLED Default)**, **Light**, and **Follow System**. | P0 |
+| `FR-801` | **Theme Mode** | Switch between **Light (Default)**, **Dark**, and **Follow System**. | P0 |
 | `FR-802` | **Accent Color Preset** | Choose from 5 curated accent themes (default: **Electric Mint**). | P1 |
 | `FR-803` | **Dynamic Album Art Tint** | Toggle subtle background ambient color extracted from current track cover art inside Now Playing. | P1 |
-| `FR-804` | **Audio & Sleep Defaults** | Configure default sleep timer fade-out length, skip-silence/short-clip filter, and playback speed reset behavior. | P1 |
-| `FR-805` | **App Data & Backup** | View storage usage, request persistent storage, export/import library metadata & playlists, and reset app data safely. | P1 |
+| `FR-804` | **Audio & Sleep Defaults** | Configure default sleep timer fade-out length, short-clip filter, and playback speed reset behavior. | P1 |
+| `FR-805` | **Music Access Status & Permissions** | Read-only **Auto-sync active** status with detected song count and **Manage App Permissions** button on Android. *(Local storage meter & playlist backup removed from Settings.)* | P1 |
+| `FR-806` | **In-App Update Modal** | Automatically checks `version.json` from the latest GitHub Release (silent when offline) comparing `version` and `buildNumber`. Prompts older Android APKs with an **Update Available** modal (`Download Update` / `Later` with 24h dismiss), plus a **Check for Updates** button in Settings. | P0 |
 
 ---
 
@@ -207,49 +208,50 @@ Core user requirement — designed for effortless bedtime use:
 
 ## 6. Design System, Theme, Colors & Styles
 
-### 6.1 Design Direction: **"Midnight Studio"**
-A dark-first, OLED-friendly interface built for one-handed mobile comfort:
-- **Calm, high-contrast hierarchy:** Deep obsidian surfaces keep album artwork as the hero visual element.
+### 6.1 Design Direction: **Clean Studio (Light Default + Optional Dark)**
+A clean, crisp **Light-first** interface (with an optional OLED Dark mode in Settings) built for one-handed mobile comfort:
+- **Crisp, balanced hierarchy:** Soft cool-white surfaces (`#F5F7FA` / `#FFFFFF`) keep album artwork clean and legible on every screen width.
+- **Responsive artwork sizing:** Explicit camelCase CSS Module size tokens (`44px` / `48px` rows, `clamp()` responsive hero covers, `aspect-ratio: 1 / 1`) prevent oversized thumbnails across devices.
 - **Subtle frosted depth:** Translucent glass surfaces (`backdrop-filter: blur(20px)`) on the Mini-Player, bottom navigation bar, and bottom sheets.
-- **Dynamic ambient tinting:** Inside Now Playing, the dominant color of the current album cover gently washes the upper background (smoothly faded to `#0B0D10`).
+- **Dynamic ambient tinting:** Inside Now Playing, the dominant color of the current album cover gently washes the upper background.
 - **Thumb-zone ergonomics:** Primary actions (Play/Pause, Skip, Seek, Tab Bar, Mini-Player) sit cleanly in the lower half of the mobile viewport.
 
 ### 6.2 Color Palette
 
-#### Dark Theme — Default (`data-theme="dark"`)
+#### Light Theme — Default (`data-theme="light"`)
+
+| Token | Hex Value | Usage / Role |
+| :--- | :--- | :--- |
+| `--bg-base` | `#F5F7FA` | Main app canvas |
+| `--bg-elevated` | `#FFFFFF` | Cards, rows, headers |
+| `--bg-overlay` | `#E9EDF3` | Bottom sheets, chips, inputs |
+| `--bg-glass` | `rgba(255, 255, 255, 0.84)` | Mini-Player & Bottom Nav Bar (`blur(20px)`) |
+| `--border-subtle` | `rgba(15, 23, 42, 0.09)` | Hairline dividers |
+| `--text-primary` | `#0F172A` | Primary headings and song titles |
+| `--text-secondary` | `#475569` | Artist/album metadata |
+| `--text-muted` | `#64748B` | Durations & hints |
+| `--accent` | `#059669` | Deep Mint (AA contrast on light surfaces) |
+| `--on-accent` | `#FFFFFF` | Icons/text on `--accent` fill |
+
+#### Dark Theme — Optional (`data-theme="dark"`)
 
 | Token | Hex Value | Usage / Role | Contrast Notes |
 | :--- | :--- | :--- | :--- |
 | `--bg-base` | `#0B0D10` | Main app canvas (near-black, softer than harsh `#000`) | Base |
 | `--bg-elevated` | `#14171D` | Cards, list headers, surface containers | Subtle lift over base |
 | `--bg-overlay` | `#1D222B` | Bottom sheets, modals, active track rows, menus | Clear modal separation |
-| `--bg-glass` | `rgba(20, 23, 29, 0.78)` | Floating Mini-Player, Bottom Nav Bar (`blur(20px)`) | Layered translucency |
+| `--bg-glass` | `rgba(18, 21, 28, 0.78)` | Floating Mini-Player, Bottom Nav Bar (`blur(20px)`) | Layered translucency |
 | `--border-subtle` | `rgba(255, 255, 255, 0.08)` | Hairline dividers, card outlines, input borders | Crisp without noise |
 | `--text-primary` | `#F4F6FA` | Titles, active labels, headings | `~17:1` vs `--bg-base` (AAA) |
 | `--text-secondary` | `#9CA3AF` | Artist names, album metadata, inactive nav icons | `~7.5:1` vs `--bg-base` (AA+) |
 | `--text-muted` | `#6B7280` | Timestamps, durations, subtle hints | `~4.1:1` (use for large/secondary labels only) |
-| `--accent` | `#10D98A` | **Electric Mint** — Play button, active tab, progress fill, active sleep timer | Fresh, high-energy, distinct from generic neon green |
+| `--accent` | `#10D98A` | **Electric Mint** — Play button, active tab, progress fill, active sleep timer | Fresh, high-energy |
 | `--accent-hover` | `#0BC27A` | Pressed / hover state of primary buttons | Clear tactile feedback |
-| `--accent-soft` | `rgba(16, 217, 138, 0.14)` | Active chips, selected row tint, timer active pill | Subtle highlight |
+| `--accent-soft` | `rgba(16, 217, 138, 0.15)` | Active chips, selected row tint, timer active pill | Subtle highlight |
 | `--on-accent` | `#061A12` | Icons/text placed on top of `--accent` fill | `> 10:1` contrast (AAA) |
-| `--color-danger` | `#F43F5E` | Destructive actions (Delete track/playlist), Heart active variant option | Clear alert color |
-| `--color-warning` | `#F59E0B` | Low storage warnings, unsupported file notice | Distinct caution |
-| `--color-info` | `#38BDF8` | Import progress, informational banners | Calm utility accent |
-
-#### Light Theme — Optional (`data-theme="light"`)
-
-| Token | Hex Value | Usage / Role |
-| :--- | :--- | :--- |
-| `--bg-base` | `#F7F8FA` | Main app canvas |
-| `--bg-elevated` | `#FFFFFF` | Cards, rows, headers |
-| `--bg-overlay` | `#EEF1F5` | Bottom sheets, chips, inputs |
-| `--bg-glass` | `rgba(255, 255, 255, 0.84)` | Mini-Player & Bottom Nav Bar (`blur(20px)`) |
-| `--border-subtle` | `rgba(15, 23, 42, 0.09)` | Hairline dividers |
-| `--text-primary` | `#0F172A` | Primary headings and song titles |
-| `--text-secondary` | `#475569` | Artist/album metadata |
-| `--text-muted` | `#64748B` | Durations & hints |
-| `--accent` | `#059669` | Deep Mint (adjusted for light-mode contrast `>= 4.5:1`) |
-| `--on-accent` | `#FFFFFF` | Icons/text on `--accent` fill |
+| `--color-danger` | `#F43F5E` | Destructive actions (Delete track/playlist) | Clear alert color |
+| `--color-warning` | `#F59E0B` | Permission / offline warnings | Distinct caution |
+| `--color-info` | `#38BDF8` | Informational banners | Calm utility accent |
 
 #### User-Selectable Accent Presets (v1)
 
@@ -383,11 +385,11 @@ flowchart TD
    - Hero header (2×2 collage or custom cover), title, description, track count + total duration.
    - Action row: **Play**, **Shuffle**, **Add Songs**, `⋮` (Rename, Export, Delete).
    - Reorderable track list.
-10. **Settings & Storage Screen**
-    - Appearance (Dark / Light / System, 5 Accent Presets, Dynamic Art Tint toggle).
-    - Playback (Default Fade-out, Short Clip Filter threshold, Playback Speed persistence).
-    - Storage & Backup (Usage bar, Persistent Storage status, Export/Import playlist backups, Clear Library).
-    - About & Mode 2 roadmap note.
+10. **Settings Screen**
+    - Appearance (**Light** / Dark / System, 5 Accent Presets, Dynamic Art Tint toggle).
+    - Playback & Sleep Timer (Default Fade-out, Short Clip Filter threshold, Playback Speed persistence).
+    - Music Access (read-only *Auto-sync active* status + *Manage App Permissions* on Android).
+    - About, Version/Build number, and **Check for Updates**.
 
 ---
 
@@ -402,7 +404,9 @@ flowchart TD
 | **Styling** | **SCSS (Sass) + CSS Modules + CSS Custom Properties** | 100% of design values live in central `src/styles/` (`_tokens.scss`, `_variables.scss`, `_typography.scss`, `_mixins.scss`, `global.scss`) — zero hardcoded colors/sizes scattered across components, with instant runtime Dark/Light & accent theme switching |
 | **PWA / Offline** | **`vite-plugin-pwa`** (Workbox) | Clean Service Worker app-shell caching, manifest generation, and update prompts |
 | **State Management** | **Zustand** (split stores: `playerStore`, `libraryStore`, `queueStore`, `timerStore`, `settingsStore`) | Minimal boilerplate, reactive updates outside React render tree |
-| **Database & Audio Storage** | **Dexie.js (IndexedDB)** for metadata/playlists/queue/history + **OPFS** (with IndexedDB Blob fallback) for audio binaries | Fast indexed queries + safe binary file persistence on mobile |
+| **Native Android Wrapper** | **Capacitor (`@capacitor/android`)** + custom Java plugins | **`LocalAudioScannerPlugin.java`** (`READ_MEDIA_AUDIO`, `MediaStore`, `ContentObserver` auto-sync) & **`MusicNotificationService.java`** (`MediaSessionCompat` + `NotificationCompat.MediaStyle`, `androidx.media:media:1.7.0`) |
+| **Android CI/CD & Auto-Update** | **GitHub Actions** (`.github/workflows/android-apk.yml`) | Builds `SoundVault.apk` + `version.json` on Node 24 / Java 21 and publishes to the `latest` GitHub Release for README downloads and the in-app **Update Available** modal |
+| **Database & Audio Storage** | **Dexie.js (IndexedDB)** for metadata/playlists/queue/history; **Android `MediaStore`** live playback (zero copying); **OPFS** fallback on web | Fast indexed queries + zero-duplication native playback |
 | **Metadata Parsing** | **`music-metadata`** (browser bundle) | Reliable ID3v1/v2, MP4, FLAC, Vorbis/OGG/OPUS tag & cover art extraction |
 | **UI Utilities** | `lucide-react` (icons), `@tanstack/react-virtual` (long lists), `@dnd-kit/core` + `@dnd-kit/sortable` (drag reorder), lightweight canvas dominant-color sampler | Smooth 60fps mobile feel |
 
