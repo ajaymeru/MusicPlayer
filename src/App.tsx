@@ -13,7 +13,6 @@ import { AddToPlaylistSheet } from '@/components/tracks/AddToPlaylistSheet';
 import { TrackMenuSheet } from '@/components/tracks/TrackMenuSheet';
 import {
   checkForAppUpdate,
-  isUpdateDismissed,
   type RemoteVersionInfo,
 } from '@/services/updateService';
 import { useLibraryStore } from '@/store/libraryStore';
@@ -53,15 +52,15 @@ export function App() {
     };
   }, []);
 
-  // Silent background update check for installed Android APKs (skipped when offline)
+  // Check for a newer APK release EVERY time the app opens (silent when offline)
   useEffect(() => {
     if (!ready || !isNativeAndroid()) return;
     const timer = window.setTimeout(async () => {
       const res = await checkForAppUpdate();
-      if (res.hasUpdate && res.remote && !(await isUpdateDismissed(res.remote))) {
+      if (res.hasUpdate && res.remote) {
         setAvailableUpdate(res.remote);
       }
-    }, 3000);
+    }, 2500);
     return () => window.clearTimeout(timer);
   }, [ready]);
 

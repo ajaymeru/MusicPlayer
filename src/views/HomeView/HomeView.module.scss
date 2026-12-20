@@ -18,6 +18,8 @@
 .greeting {
   margin: 0;
   @include t.display-title;
+  font-size: clamp(1.4rem, 5.8vw, 1.75rem);
+  line-height: 1.2;
   color: var(--text-primary);
 }
 
@@ -39,15 +41,21 @@
   color: var(--accent);
   @include t.meta-text;
   font-weight: t.$weight-semibold;
+  flex-shrink: 0;
 }
 
 .quickGrid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: v.$space-3;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: v.$space-2;
+  width: 100%;
+
+  @media (min-width: 400px) {
+    gap: v.$space-3;
+  }
 
   @include m.respond-lg {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -56,12 +64,20 @@
   @include m.pressable;
   display: flex;
   align-items: center;
-  gap: v.$space-3;
-  padding: v.$space-3;
+  gap: v.$space-2;
+  padding: v.$space-2 v.$space-3;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
   border-radius: v.$radius-md;
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   text-align: left;
+
+  @media (min-width: 400px) {
+    gap: v.$space-3;
+    padding: v.$space-3;
+  }
 
   &:hover {
     background: var(--bg-elevated-hover);
@@ -70,9 +86,13 @@
 }
 
 .quickIcon {
-  @include m.touch-target(40px);
+  @include m.touch-target(36px);
   border-radius: v.$radius-sm;
   flex-shrink: 0;
+
+  @media (min-width: 400px) {
+    @include m.touch-target(40px);
+  }
 }
 
 .iconFav {
@@ -98,18 +118,22 @@
 .quickText {
   display: flex;
   flex-direction: column;
+  flex: 1;
   min-width: 0;
+  overflow: hidden;
 
   strong {
     @include t.row-title;
-    font-size: 0.875rem;
+    font-size: clamp(0.78rem, 3.4vw, 0.875rem);
     color: var(--text-primary);
     @include m.truncate;
   }
 
   small {
     @include t.meta-text;
+    font-size: 0.72rem;
     color: var(--text-secondary);
+    @include m.truncate;
   }
 }
 
@@ -117,15 +141,18 @@
   display: flex;
   flex-direction: column;
   gap: v.$space-3;
+  min-width: 0;
 }
 
 .sectionHeader {
   @include m.flex-between;
+  gap: v.$space-2;
 
   h2 {
     margin: 0;
     @include t.section-heading;
     color: var(--text-primary);
+    @include m.truncate;
   }
 }
 
@@ -135,16 +162,24 @@
   font-weight: t.$weight-semibold;
   color: var(--accent);
   padding: v.$space-1 v.$space-2;
+  flex-shrink: 0;
 }
 
 .carousel {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(132px, 148px);
+  grid-auto-columns: minmax(124px, 40vw);
   gap: v.$space-3;
   overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
   padding-bottom: v.$space-1;
   @include m.hide-scrollbar;
+
+  @include m.respond-md {
+    grid-auto-columns: minmax(144px, 160px);
+  }
 }
 
 .mediaCard {
@@ -155,6 +190,7 @@
   gap: v.$space-2;
   text-align: left;
   min-width: 0;
+  scroll-snap-align: start;
 
   &:hover .playBadge {
     opacity: 1;

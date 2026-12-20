@@ -4,10 +4,12 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "prebuild": "node scripts/generate-release-notes.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
     "preview": "vite preview",
+    "release:notes": "node scripts/generate-release-notes.mjs",
     "cap:sync": "npm run build && npx cap sync android",
     "cap:android": "npx cap open android"
   },

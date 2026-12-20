@@ -1,0 +1,27 @@
+{
+  "version": "1.0.0",
+  "buildNumber": 0,
+  "downloadUrl": "https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk",
+  "changelogUrl": "https://musicplayer-phi-rouge.vercel.app/releases.html",
+  "notes": "Fixed shortcut cards overflow on mobile screens, upgraded the Update Available modal to download & install APKs directly inside the app with Yes/No options on every launch, and launched this auto-updated BRD & Releases page.",
+  "added": [
+    "Real in-app APK download & Android installer flow with live 0–100% progress bar inside Update Available modal.",
+    "Auto-updated Releases & BRD HTML portal hosted at /releases.html with Added, Changed, Fixed, and Removed history.",
+    "What's New & Release Notes link inside Settings and the Update Modal."
+  ],
+  "changed": [
+    "Update Available modal now appears on every app launch when a newer version exists with clear Yes / No actions.",
+    "Update checker now queries the public Vercel /version.json endpoint first (works even for private GitHub repos), with GitHub Releases fallback.",
+    "Default theme switched to Light (#F5F7FA) with Dark and System options available in Settings."
+  ],
+  "fixed": [
+    "Fixed Home quick-access cards (Favorites, Recently Added, Recently Played, Most Played) clipping past the right edge on narrow mobile screens.",
+    "Applied minmax(0, 1fr) and min-width: 0 responsive fixes across Library grids, Settings toggles, Sleep Timer chips, and Now Playing controls.",
+    "Fixed oversized and squished album cover thumbnails caused by camelCase CSS Module class naming."
+  ],
+  "removed": [
+    "Removed the 24-hour update dismissal suppression so users are clearly reminded on every open until updated.",
+    "Removed Playlist Backup export/import and the unused local storage meter from Settings."
+  ],
+  "updatedAt": "2026-12-20T07:26:39.575Z"
+}

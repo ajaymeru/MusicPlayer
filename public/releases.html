@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SoundVault — Release Notes &amp; BRD</title>
+  <meta name="description" content="Release history, changelog, and product requirements for SoundVault offline music player." />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-2: #eef2f6;
+      --border: rgba(15, 23, 42, 0.09);
+      --text: #0f172a;
+      --text-2: #475569;
+      --muted: #64748b;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --on-accent: #ffffff;
+      --added-bg: rgba(16, 185, 129, 0.12);
+      --added-fg: #047857;
+      --changed-bg: rgba(14, 165, 233, 0.12);
+      --changed-fg: #0369a1;
+      --fixed-bg: rgba(245, 158, 11, 0.14);
+      --fixed-fg: #b45309;
+      --removed-bg: rgba(244, 63, 94, 0.12);
+      --removed-fg: #be123c;
+    }
+    [data-theme="dark"] {
+      --bg: #0b0d10;
+      --surface: #14171d;
+      --surface-2: #1d222b;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f4f6fa;
+      --text-2: #9ca3af;
+      --muted: #6b7280;
+      --accent: #10d98a;
+      --accent-soft: rgba(16, 217, 138, 0.15);
+      --on-accent: #061a12;
+      --added-bg: rgba(16, 217, 138, 0.15);
+      --added-fg: #34d399;
+      --changed-bg: rgba(56, 189, 248, 0.15);
+      --changed-fg: #38bdf8;
+      --fixed-bg: rgba(251, 191, 36, 0.15);
+      --fixed-fg: #fbbf24;
+      --removed-bg: rgba(244, 63, 94, 0.15);
+      --removed-fg: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 24px 16px 64px; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .brand img { width: 36px; height: 36px; border-radius: 9px; }
+    .brand strong { font-size: 1.125rem; }
+    .brand span { display: block; font-size: 0.75rem; color: var(--muted); }
+    .header-btns { display: flex; gap: 8px; align-items: center; }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hero {
+      margin: 28px 0 24px;
+      padding: 28px 24px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .hero h1 { margin: 0; font-size: clamp(1.6rem, 5vw, 2.2rem); letter-spacing: -0.025em; }
+    .hero p { margin: 0; color: var(--text-2); max-width: 640px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .btn-primary, .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    .btn-primary { background: var(--accent); color: var(--on-accent); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 20px;
+      padding-bottom: 4px;
+    }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+    .panel { display: none; flex-direction: column; gap: 16px; }
+    .panel.active { display: flex; }
+    .release-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .latest-card { border-color: var(--accent); box-shadow: 0 8px 28px var(--accent-soft); }
+    .release-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .release-version-row { display: flex; align-items: center; gap: 8px; }
+    .ver-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .latest-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+    time { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .release-card h3 { margin: 0; font-size: 1.15rem; }
+    .summary { margin: 0; color: var(--text-2); font-size: 0.92rem; }
+    .group { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+    .badge {
+      align-self: flex-start;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .badge-added { background: var(--added-bg); color: var(--added-fg); }
+    .badge-changed { background: var(--changed-bg); color: var(--changed-fg); }
+    .badge-fixed { background: var(--fixed-bg); color: var(--fixed-fg); }
+    .badge-removed { background: var(--removed-bg); color: var(--removed-fg); }
+    .group ul { margin: 0; padding-left: 20px; color: var(--text-2); font-size: 0.9rem; }
+    .group li { margin-bottom: 4px; }
+    .brd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .brd-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .brd-card h4 { margin: 0 0 8px; font-size: 0.98rem; color: var(--accent); }
+    .brd-card p, .brd-card li { margin: 0; font-size: 0.88rem; color: var(--text-2); }
+    .brd-card ul { margin: 6px 0 0; padding-left: 18px; }
+    .commit-row {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .commit-hash {
+      font-size: 0.78rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--accent);
+      text-align: center;
+    }
+    .commit-msg { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .commit-date { font-size: 0.76rem; color: var(--muted); }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    footer {
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    @media (max-width: 520px) {
+      .commit-row { grid-template-columns: 64px minmax(0, 1fr); }
+      .commit-date { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="/">
+        <img src="/icon.svg" alt="SoundVault logo" />
+        <div>
+          <strong>SoundVault</strong>
+          <span>Releases &amp; Product BRD</span>
+        </div>
+      </a>
+      <div class="header-btns">
+        <button class="icon-btn" id="themeBtn" type="button">Dark Mode</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1>What&apos;s New in SoundVault</h1>
+      <p>Ad-free, privacy-first offline local music player for Android &amp; Web. Track every release, new feature, fix, and removal before updating.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk">Download Latest APK (v1.0.0)</a>
+        <a class="btn-secondary" href="/">Open Web Preview</a>
+      </div>
+    </section>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" type="button" data-tab="changelog">Release History</button>
+      <button class="tab" type="button" data-tab="brd">Product BRD &amp; Features</button>
+      <button class="tab" type="button" data-tab="commits">Recent Code Updates</button>
+    </div>
+
+    <section class="panel active" id="panel-changelog">
+      
+    <article class="release-card latest-card">
+      <div class="release-top">
+        <div class="release-version-row">
+          <span class="ver-pill">v1.0.0</span>
+          <span class="latest-tag">Latest</span>
+        </div>
+        <time>2026-12-20</time>
+      </div>
+      <h3>Responsive Layout, In-App Updater &amp; Releases Portal</h3>
+      <p class="summary">Fixed shortcut cards overflow on mobile screens, upgraded the Update Available modal to download &amp; install APKs directly inside the app with Yes/No options on every launch, and launched this auto-updated BRD &amp; Releases page.</p>
+      
+    <div class="group">
+      <span class="badge badge-added">Added</span>
+      <ul>
+        <li>Real in-app APK download &amp; Android installer flow with live 0–100% progress bar inside Update Available modal.</li>
+        <li>Auto-updated Releases &amp; BRD HTML portal hosted at /releases.html with Added, Changed, Fixed, and Removed history.</li>
+        <li>What's New &amp; Release Notes link inside Settings and the Update Modal.</li>
+      </ul>
+    </div>
+      
+    <div class="group">
+      <span class="badge badge-changed">Changed</span>
+      <ul>
+        <li>Update Available modal now appears on every app launch when a newer version exists with clear Yes / No actions.</li>
+        <li>Update checker now queries the public Vercel /version.json endpoint first (works even for private GitHub repos), with GitHub Releases fallback.</li>
+        <li>Default theme switched to Light (#F5F7FA) with Dark and System options available in Settings.</li>
+      </ul>
+    </div>
+      
+    <div class="group">
+      <span class="badge badge-fixed">Fixed</span>
+      <ul>
+        <li>Fixed Home quick-access cards (Favorites, Recently Added, Recently Played, Most Played) clipping past the right edge on narrow mobile screens.</li>
+        <li>Applied minmax(0, 1fr) and min-width: 0 responsive fixes across Library grids, Settings toggles, Sleep Timer chips, and Now Playing controls.</li>
+        <li>Fixed oversized and squished album cover thumbnails caused by camelCase CSS Module class naming.</li>
+      </ul>
+    </div>
+      
+    <div class="group">
+      <span class="badge badge-removed">Removed</span>
+      <ul>
+        <li>Removed the 24-hour update dismissal suppression so users are clearly reminded on every open until updated.</li>
+        <li>Removed Playlist Backup export/import and the unused local storage meter from Settings.</li>
+      </ul>
+    </div>
+    </article>
+
+    <article class="release-card ">
+      <div class="release-top">
+        <div class="release-version-row">
+          <span class="ver-pill">v0.9.0</span>
+          
+        </div>
+        <time>2026-12-20</time>
+      </div>
+      <h3>Native Notification Controls &amp; Automatic Sync</h3>
+      <p class="summary">Added true Android notification shade &amp; lock-screen media controls and removed manual Sync clutter.</p>
+      
+    <div class="group">
+      <span class="badge badge-added">Added</span>
+      <ul>
+        <li>Native Android MusicNotificationService (MediaSessionCompat + NotificationCompat.MediaStyle foreground service) with title, artist, album art, live seek bar, and Prev / Play-Pause / Next buttons.</li>
+        <li>Automatic MediaStore ContentObserver and app-resume sync so newly downloaded or deleted songs update automatically.</li>
+        <li>Automated GitHub Actions APK build and GitHub Releases publishing.</li>
+      </ul>
+    </div>
+      
+      
+      
+    <div class="group">
+      <span class="badge badge-removed">Removed</span>
+      <ul>
+        <li>Removed manual Sync / Rescan buttons on native Android UI.</li>
+      </ul>
+    </div>
+    </article>
+
+    <article class="release-card ">
+      <div class="release-top">
+        <div class="release-version-row">
+          <span class="ver-pill">v0.8.0</span>
+          
+        </div>
+        <time>2026-12-20</time>
+      </div>
+      <h3>Capacitor Android Native Permission &amp; MediaStore Scanner</h3>
+      <p class="summary">Wrapped the React + Vite + TypeScript + SCSS app with Capacitor and added real Android OS audio permissions.</p>
+      
+    <div class="group">
+      <span class="badge badge-added">Added</span>
+      <ul>
+        <li>Native Android READ_MEDIA_AUDIO (Android 13+) and READ_EXTERNAL_STORAGE (Android 12 and below) runtime permission dialog.</li>
+        <li>LocalAudioScannerPlugin querying Android MediaStore across Music, Download, WhatsApp Audio, Recordings, and all subfolders with zero file duplication.</li>
+        <li>Direct playback via Capacitor.convertFileSrc and cached album-art thumbnails.</li>
+      </ul>
+    </div>
+      
+      
+      
+    <div class="group">
+      <span class="badge badge-removed">Removed</span>
+      <ul>
+        <li>Removed manual Import buttons from the native Android UI.</li>
+      </ul>
+    </div>
+    </article>
+
+    <article class="release-card ">
+      <div class="release-top">
+        <div class="release-version-row">
+          <span class="ver-pill">v0.1.0</span>
+          
+        </div>
+        <time>2026-12-20</time>
+      </div>
+      <h3>Initial Mode 1 Offline Music Player MVP</h3>
+      <p class="summary">Core offline music player with playlists, two-tier queue, sleep timer, and global SCSS design system.</p>
+      
+    <div class="group">
+      <span class="badge badge-added">Added</span>
+      <ul>
+        <li>Core playback engine (HTMLAudioElement) with shuffle, repeat (Off / All / One), playback speed (0.5x–2x), and session resume.</li>
+        <li>Spotify-style two-tier Up Next queue (Next in Queue vs Next from Context) with drag-and-drop reorder and Save Queue as Playlist.</li>
+        <li>Playlists CRUD with 2×2 collage artwork, Favorites, Home dashboard, instant Search, and Library views (Songs, Albums, Artists, Folders, Playlists, Favorites).</li>
+        <li>Sleep Timer with presets (5–60 min), custom minutes, End of Current Track, exact clock time stop, and gentle fade-out.</li>
+        <li>5 selectable accent presets (Electric Mint, Royal Violet, Sunset Coral, Cyan Wave, Amber Gold) driven by global SCSS tokens.</li>
+      </ul>
+    </div>
+      
+      
+      
+    </article>
+    </section>
+
+    <section class="panel" id="panel-brd">
+      <div class="brd-grid">
+        <div class="brd-card">
+          <h4>Core Vision</h4>
+          <p>Zero ads, zero trackers, instant offline playback. Mode 1 focuses on local phone audio; Mode 2 (Online) is reserved for a future phase via a clean source adapter.</p>
+        </div>
+        <div class="brd-card">
+          <h4>Android Native Access</h4>
+          <ul>
+            <li>READ_MEDIA_AUDIO (Android 13+) &amp; READ_EXTERNAL_STORAGE (12-)</li>
+            <li>Live MediaStore scan across all folders with zero file copying</li>
+            <li>Auto-sync via ContentObserver &amp; app resume</li>
+          </ul>
+        </div>
+        <div class="brd-card">
+          <h4>Playback &amp; Lock Screen</h4>
+          <ul>
+            <li>Native MediaSessionCompat &amp; MediaStyle foreground notification</li>
+            <li>Shuffle, Repeat (Off / All / One), Speed (0.5x–2x)</li>
+            <li>Resume last track &amp; position automatically</li>
+          </ul>
+        </div>
+        <div class="brd-card">
+          <h4>Queue, Playlists &amp; Sleep Timer</h4>
+          <ul>
+            <li>Two-tier Up Next queue with drag-and-drop reorder</li>
+            <li>Custom playlists, 2×2 collage artwork, Favorites</li>
+            <li>Sleep timer: presets, custom min, exact clock time, end of track, fade-out</li>
+          </ul>
+        </div>
+        <div class="brd-card">
+          <h4>In-App Updates</h4>
+          <ul>
+            <li>Checks /version.json on every launch when online</li>
+            <li>Yes / No update prompt with live APK download progress</li>
+            <li>This page updates automatically on every Git push</li>
+          </ul>
+        </div>
+        <div class="brd-card">
+          <h4>Tech Stack &amp; Design</h4>
+          <ul>
+            <li>React 19 + TypeScript + Vite + Global SCSS Tokens</li>
+            <li>Capacitor Android + Custom Java MediaStore &amp; Notification Plugins</li>
+            <li>Light theme default (#F5F7FA) + Dark mode &amp; 5 accent presets</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-commits">
+      
+      <div class="commit-row">
+        <code class="commit-hash">a45293e</code>
+        <span class="commit-msg">Update BRD for Android-native playback</span>
+        <time class="commit-date">2026-12-20</time>
+      </div>
+
+      <div class="commit-row">
+        <code class="commit-hash">35c4943</code>
+        <span class="commit-msg">Make light theme the default</span>
+        <time class="commit-date">2026-12-20</time>
+      </div>
+
+      <div class="commit-row">
+        <code class="commit-hash">eb7cc13</code>
+        <span class="commit-msg">Add Android playback controls and app updates</span>
+        <time class="commit-date">2026-12-20</time>
+      </div>
+
+      <div class="commit-row">
+        <code class="commit-hash">e7af24b</code>
+        <span class="commit-msg">Publish Android APK as latest GitHub release</span>
+        <time class="commit-date">2026-12-20</time>
+      </div>
+
+      <div class="commit-row">
+        <code class="commit-hash">675439c</code>
+        <span class="commit-msg">Upgrade Android workflow actions</span>
+        <time class="commit-date">2026-12-20</time>
+      </div>
+
+      <div class="commit-row">
+        <code class="commit-hash">ae0501e</code>
+        <span class="commit-msg">Polish native permission flow and loading state</span>
+        <time class="commit-date">2026-12-20</time>
+      </div>
+
+      <div class="commit-row">
+        <code class="commit-hash">3b3c365</code>
+        <span class="commit-msg">Auto-sync Android device music</span>
+        <time class="commit-date">2026-12-20</time>
+      </div>
+
+      <div class="commit-row">
+        <code class="commit-hash">1c03e79</code>
+        <span class="commit-msg">Add native Android music scanning</span>
+        <time class="commit-date">2026-12-20</time>
+      </div>
+
+      <div class="commit-row">
+        <code class="commit-hash">b8369a9</code>
+        <span class="commit-msg">Add music folder permissions and live sync</span>
+        <time class="commit-date">2026-12-20</time>
+      </div>
+
+      <div class="commit-row">
+        <code class="commit-hash">e32c820</code>
+        <span class="commit-msg">Build SoundVault offline music player PWA</span>
+        <time class="commit-date">2026-12-20</time>
+      </div>
+
+      <div class="commit-row">
+        <code class="commit-hash">f155b60</code>
+        <span class="commit-msg">first commit</span>
+        <time class="commit-date">2026-12-20</time>
+      </div>
+    </section>
+
+    <footer>
+      <span>SoundVault v1.0.0</span>
+      <span>Auto-generated on 2026-12-20 07:26 UTC</span>
+    </footer>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    const panels = document.querySelectorAll('.panel');
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabs.forEach((t) => t.classList.remove('active'));
+        panels.forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    const themeBtn = document.getElementById('themeBtn');
+    const html = document.documentElement;
+    themeBtn.addEventListener('click', () => {
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      themeBtn.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+    });
+  </script>
+</body>
+</html>

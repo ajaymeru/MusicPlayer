@@ -1,10 +1,13 @@
-import { getKV, setKV } from '@/db/database';
-
 export interface RemoteVersionInfo {
   version: string;
   buildNumber: number;
   downloadUrl: string;
+  changelogUrl?: string;
   notes?: string;
+  added?: string[];
+  changed?: string[];
+  fixed?: string[];
+  removed?: string[];
 }
 
 export interface UpdateCheckResult {
@@ -14,18 +17,12 @@ export interface UpdateCheckResult {
   remote: RemoteVersionInfo | null;
 }
 
-const DEFAULT_VERSION_URL =
-  import.meta.env.VITE_UPDATE_URL ||
-  'https://github.com/ajaymeru/MusicPlayer/releases/latest/download/version.json';
+export const PUBLIC_CHANGELOG_URL = 'https://musicplayer-phi-rouge.vercel.app/releases.html';
 
-const DISMISS_KEY = 'dismissed_app_update';
-const DISMISS_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
-
-interface DismissedRecord {
-  version: string;
-  buildNumber: number;
-  dismissedAt: number;
-}
+const VERSION_ENDPOINTS = [
+  import.meta.env.VITE_UPDATE_URL || 'https://musicplayer-phi-rouge.vercel.app/version.json',
+  'https://github.com/ajaymeru/MusicPlayer/releases/latest/download/version.json',
+];
 
 export function getCurrentAppVersion(): { version: string; buildNumber: number } {
   return {
@@ -47,19 +44,21 @@ export function compareSemver(a: string, b: string): number {
   return 0;
 }
 
-export async function isUpdateDismissed(remote: RemoteVersionInfo): Promise<boolean> {
-  const saved = await getKV<DismissedRecord | null>(DISMISS_KEY, null);
-  if (!saved) return false;
-  if (Date.now() - saved.dismissedAt > DISMISS_TTL_MS) return false;
-  return saved.version === remote.version && saved.buildNumber === remote.buildNumber;
-}
-
-export async function dismissUpdate(remote: RemoteVersionInfo): Promise<void> {
-  await setKV<DismissedRecord>(DISMISS_KEY, {
-    version: remote.version,
-    buildNumber: remote.buildNumber,
-    dismissedAt: Date.now(),
-  });
+async function fetchJsonWithTimeout(url: string): Promise<Partial<RemoteVersionInfo> | null> {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch(`${url}?t=${Date.now()}`, {
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as Partial<RemoteVersionInfo>;
+  } catch {
+    return null;
+  } finally {
+    window.clearTimeout(timeout);
+  }
 }
 
 export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
@@ -69,39 +68,34 @@ export async function checkForAppUpdate(): Promise<UpdateCheckResult> {
     return { hasUpdate: false, currentVersion, currentBuild, remote: null };
   }
 
-  const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 5000);
-
-  try {
-    const res = await fetch(`${DEFAULT_VERSION_URL}?t=${Date.now()}`, {
-      cache: 'no-store',
-      signal: controller.signal,
-    });
-    if (!res.ok) {
-      return { hasUpdate: false, currentVersion, currentBuild, remote: null };
-    }
-
-    const data = (await res.json()) as Partial<RemoteVersionInfo>;
+  for (const endpoint of VERSION_ENDPOINTS) {
+    const data = await fetchJsonWithTimeout(endpoint);
     if (!data || typeof data.version !== 'string' || typeof data.downloadUrl !== 'string') {
-      return { hasUpdate: false, currentVersion, currentBuild, remote: null };
+      continue;
     }
 
     const remote: RemoteVersionInfo = {
       version: data.version.trim(),
       buildNumber: Number(data.buildNumber) || 0,
       downloadUrl: data.downloadUrl.trim(),
+      changelogUrl:
+        typeof data.changelogUrl === 'string' && data.changelogUrl.trim()
+          ? data.changelogUrl.trim()
+          : PUBLIC_CHANGELOG_URL,
       notes: typeof data.notes === 'string' ? data.notes.trim() : undefined,
+      added: Array.isArray(data.added) ? data.added : undefined,
+      changed: Array.isArray(data.changed) ? data.changed : undefined,
+      fixed: Array.isArray(data.fixed) ? data.fixed : undefined,
+      removed: Array.isArray(data.removed) ? data.removed : undefined,
     };
 
     const semverDiff = compareSemver(remote.version, currentVersion);
     const hasNewerBuild =
-      semverDiff === 0 && remote.buildNumber > 0 && currentBuild > 0 && remote.buildNumber > currentBuild;
+      semverDiff === 0 && remote.buildNumber > 0 && remote.buildNumber > currentBuild;
     const hasUpdate = semverDiff > 0 || hasNewerBuild;
 
     return { hasUpdate, currentVersion, currentBuild, remote };
-  } catch {
-    return { hasUpdate: false, currentVersion, currentBuild, remote: null };
-  } finally {
-    window.clearTimeout(timeout);
   }
+
+  return { hasUpdate: false, currentVersion, currentBuild, remote: null };
 }

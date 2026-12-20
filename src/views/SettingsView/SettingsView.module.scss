@@ -46,7 +46,7 @@
 
 .segmented {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: v.$space-1;
   padding: 4px;
   border-radius: v.$radius-md;
@@ -101,8 +101,13 @@
 .toggleRow,
 .rowControl {
   @include m.flex-between;
-  gap: v.$space-4;
+  gap: v.$space-3;
   cursor: pointer;
+
+  > div {
+    min-width: 0;
+    flex: 1;
+  }
 
   strong {
     display: block;
@@ -191,7 +196,7 @@
 
 .backupActions {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: v.$space-3;
 }
 

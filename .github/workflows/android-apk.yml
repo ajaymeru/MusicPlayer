@@ -34,6 +34,7 @@ jobs:
       - name: Build web app
         env:
           VITE_APP_BUILD: ${{ github.run_number }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: npm run build
 
       - name: Sync Capacitor Android project
@@ -46,14 +47,10 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Rename APK and generate version.json
-        env:
-          APP_BUILD: ${{ github.run_number }}
-          COMMIT_MSG: ${{ github.event.head_commit.message }}
-          REPO: ${{ github.repository }}
+      - name: Prepare APK and version.json for release
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk SoundVault.apk
-          node -e "const fs=require('fs');const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));const notes=(process.env.COMMIT_MSG||'Bug fixes and improvements.').split('\n')[0];fs.writeFileSync('version.json',JSON.stringify({version:pkg.version,buildNumber:Number(process.env.APP_BUILD)||0,downloadUrl:'https://github.com/'+process.env.REPO+'/releases/latest/download/SoundVault.apk',notes},null,2));"
+          cp public/version.json version.json
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

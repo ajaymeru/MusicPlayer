@@ -5,8 +5,10 @@ A privacy-first, mobile-first **offline local music player** built for **Mode 1:
 ## Download Android APK
 
 [![Download SoundVault APK](https://img.shields.io/badge/Download-SoundVault.apk-10D98A?style=for-the-badge&logo=android&logoColor=white)](https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk)
+[![Release Notes & BRD](https://img.shields.io/badge/Release_Notes_%26_BRD-View_Page-0284C7?style=for-the-badge)](https://musicplayer-phi-rouge.vercel.app/releases.html)
 
 - **Direct Download (Latest):** [SoundVault.apk](https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk)
+- **What's New & Product BRD:** [https://musicplayer-phi-rouge.vercel.app/releases.html](https://musicplayer-phi-rouge.vercel.app/releases.html) *(auto-updates on every push)*
 - **All Releases:** [GitHub Releases](https://github.com/ajaymeru/MusicPlayer/releases)
 
 ### Install Instructions (Android)

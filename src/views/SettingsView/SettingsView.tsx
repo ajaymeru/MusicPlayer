@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   Check,
+  ExternalLink,
   FolderOpen,
   Monitor,
   Moon,
@@ -13,6 +14,7 @@ import { isNativeAndroid } from '@/native/localAudioScanner';
 import {
   checkForAppUpdate,
   getCurrentAppVersion,
+  PUBLIC_CHANGELOG_URL,
   type RemoteVersionInfo,
 } from '@/services/updateService';
 import { useLibraryStore } from '@/store/libraryStore';
@@ -224,6 +226,17 @@ export function SettingsView() {
           <small>Zero ads. Zero tracking. Mode 2 (Online) coming later.</small>
         </div>
       </section>
+
+      <button
+        type="button"
+        className={styles.actionBtn}
+        onClick={() =>
+          window.open(PUBLIC_CHANGELOG_URL, nativeAndroid ? '_system' : '_blank', 'noopener,noreferrer')
+        }
+      >
+        <ExternalLink size={16} />
+        <span>What&apos;s New &amp; Release Notes</span>
+      </button>
 
       {nativeAndroid && (
         <button

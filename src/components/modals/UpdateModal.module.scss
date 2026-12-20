@@ -66,11 +66,61 @@
   color: var(--text-muted);
 }
 
-.actions {
+.changelogLink {
+  @include m.button-reset;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: v.$space-2;
+  @include t.meta-text;
+  font-weight: t.$weight-semibold;
+  color: var(--accent);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.progressBox {
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: v.$space-2;
+  padding: v.$space-3 v.$space-4;
+  border-radius: v.$radius-md;
+  background: var(--accent-soft);
+}
+
+.progressHeader {
+  @include m.flex-between;
+  @include t.meta-text;
+  @include t.tabular-nums;
+  color: var(--text-primary);
+
+  strong {
+    color: var(--accent);
+  }
+}
+
+.progressTrack {
+  height: 7px;
+  border-radius: v.$radius-full;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: v.$radius-full;
+  background: var(--accent);
+  transition: width 150ms linear;
+}
+
+.actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: v.$space-3;
   margin-top: v.$space-1;
 }
 
@@ -79,12 +129,11 @@
   @include m.pressable;
   @include m.flex-center;
   gap: v.$space-2;
-  width: 100%;
-  padding: v.$space-3 v.$space-6;
+  padding: v.$space-3 v.$space-4;
   border-radius: v.$radius-full;
   background: var(--accent);
   color: var(--on-accent);
-  @include t.row-title;
+  @include t.meta-text;
   font-weight: t.$weight-semibold;
 
   &:hover {
@@ -95,14 +144,12 @@
 .laterBtn {
   @include m.button-reset;
   @include m.pressable;
-  width: 100%;
-  padding: v.$space-3;
+  @include m.flex-center;
+  padding: v.$space-3 v.$space-4;
   border-radius: v.$radius-full;
-  color: var(--text-secondary);
+  background: var(--bg-overlay);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
   @include t.meta-text;
-
-  &:hover {
-    color: var(--text-primary);
-    background: var(--bg-overlay);
-  }
+  font-weight: t.$weight-semibold;
 }
