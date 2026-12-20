@@ -249,7 +249,7 @@
       <h1>What&apos;s New in SoundVault</h1>
       <p>Ad-free, privacy-first offline local music player for Android &amp; Web. Track every release, new feature, fix, and removal before updating.</p>
       <div class="hero-actions">
-        <a class="btn-primary" href="https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk">Download Latest APK (v1.0.0)</a>
+        <a class="btn-primary" href="https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk">Download Latest APK (v1.0.1 #2)</a>
         <a class="btn-secondary" href="/">Open Web Preview</a>
       </div>
     </section>
@@ -265,8 +265,44 @@
     <article class="release-card latest-card">
       <div class="release-top">
         <div class="release-version-row">
-          <span class="ver-pill">v1.0.0</span>
+          <span class="ver-pill">v1.0.1 · Build #2</span>
           <span class="latest-tag">Latest</span>
+        </div>
+        <time>2026-12-20</time>
+      </div>
+      <h3>Fixed In-App Update Detection &amp; Auto Version Increment</h3>
+      <p class="summary">Fixed CORS and build-number mismatch preventing the Update Available modal from appearing on older devices, and bumped release version to v1.0.1.</p>
+      
+    <div class="group">
+      <span class="badge badge-added">Added</span>
+      <ul>
+        <li>Added Access-Control-Allow-Origin and no-store cache headers for /version.json on Vercel so Android WebView always receives the latest release info.</li>
+        <li>Added npm run bump script to increment version (e.g. 1.0.1 → 1.0.2), Android versionCode/versionName, changelog.json, releases.html, and version.json together.</li>
+      </ul>
+    </div>
+      
+    <div class="group">
+      <span class="badge badge-changed">Changed</span>
+      <ul>
+        <li>Bumped app version from v1.0.0 to v1.0.1 (Build #2) so existing v1.0.0 installs immediately show the Yes/No Update Available modal.</li>
+      </ul>
+    </div>
+      
+    <div class="group">
+      <span class="badge badge-fixed">Fixed</span>
+      <ul>
+        <li>Fixed buildNumber defaulting to 0 on Vercel deployments, which kept older v1.0.0 devices from detecting newer updates.</li>
+        <li>Synced Vite __APP_BUILD__ and Android versionName/versionCode with package.json and changelog.json.</li>
+      </ul>
+    </div>
+      
+    </article>
+
+    <article class="release-card ">
+      <div class="release-top">
+        <div class="release-version-row">
+          <span class="ver-pill">v1.0.0</span>
+          
         </div>
         <time>2026-12-20</time>
       </div>
@@ -448,6 +484,12 @@
     <section class="panel" id="panel-commits">
       
       <div class="commit-row">
+        <code class="commit-hash">0076b10</code>
+        <span class="commit-msg">Fix responsive cards, in-app APK updater, and releases portal</span>
+        <time class="commit-date">2026-12-20</time>
+      </div>
+
+      <div class="commit-row">
         <code class="commit-hash">a45293e</code>
         <span class="commit-msg">Update BRD for Android-native playback</span>
         <time class="commit-date">2026-12-20</time>
@@ -515,8 +557,8 @@
     </section>
 
     <footer>
-      <span>SoundVault v1.0.0</span>
-      <span>Auto-generated on 2026-12-20 07:26 UTC</span>
+      <span>SoundVault v1.0.1 · Build #2</span>
+      <span>Auto-generated on 2026-12-20 07:42 UTC</span>
     </footer>
   </div>
 

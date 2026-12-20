@@ -6,9 +6,9 @@ const root = process.cwd();
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const changelog = JSON.parse(fs.readFileSync(path.join(root, 'changelog.json'), 'utf8'));
 
-const buildNumber = Number(process.env.VITE_APP_BUILD || process.env.GITHUB_RUN_NUMBER || 0);
 const latestRelease = changelog.releases[0] || {
   version: pkg.version,
+  buildNumber: 1,
   date: new Date().toISOString().slice(0, 10),
   title: 'Latest Update',
   summary: 'Bug fixes and improvements.',
@@ -17,6 +17,10 @@ const latestRelease = changelog.releases[0] || {
   fixed: [],
   removed: [],
 };
+
+const envBuild = Number(process.env.VITE_APP_BUILD || process.env.GITHUB_RUN_NUMBER || 0);
+const changelogBuild = Number(latestRelease.buildNumber || 1);
+const buildNumber = Math.max(envBuild, changelogBuild);
 
 // Gather recent commits automatically for live push visibility
 let recentCommits = [];

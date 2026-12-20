@@ -3,13 +3,16 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import path from 'node:path';
 import pkg from './package.json';
+import changelog from './changelog.json';
 
-const appBuild = Number(process.env.VITE_APP_BUILD || 0);
+const envBuild = Number(process.env.VITE_APP_BUILD || 0);
+const changelogBuild = Number(changelog.releases?.[0]?.buildNumber || 1);
+const appBuild = Math.max(Number.isFinite(envBuild) ? envBuild : 0, changelogBuild);
 
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
-    __APP_BUILD__: JSON.stringify(Number.isFinite(appBuild) ? appBuild : 0),
+    __APP_BUILD__: JSON.stringify(appBuild),
   },
   resolve: {
     alias: {

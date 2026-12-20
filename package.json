@@ -1,7 +1,7 @@
 {
   "name": "soundvault",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "scripts": {
     "prebuild": "node scripts/generate-release-notes.mjs",
@@ -10,6 +10,7 @@
     "typecheck": "tsc -b --noEmit",
     "preview": "vite preview",
     "release:notes": "node scripts/generate-release-notes.mjs",
+    "bump": "node scripts/bump-version.mjs",
     "cap:sync": "npm run build && npx cap sync android",
     "cap:android": "npx cap open android"
   },

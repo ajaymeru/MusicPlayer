@@ -5,7 +5,26 @@
   "apkUrl": "https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk",
   "releases": [
     {
+      "version": "1.0.1",
+      "buildNumber": 2,
+      "date": "2026-12-20",
+      "title": "Fixed In-App Update Detection & Auto Version Increment",
+      "summary": "Fixed CORS and build-number mismatch preventing the Update Available modal from appearing on older devices, and bumped release version to v1.0.1.",
+      "added": [
+        "Added Access-Control-Allow-Origin and no-store cache headers for /version.json on Vercel so Android WebView always receives the latest release info.",
+        "Added npm run bump script to increment version (e.g. 1.0.1 → 1.0.2), Android versionCode/versionName, changelog.json, releases.html, and version.json together."
+      ],
+      "fixed": [
+        "Fixed buildNumber defaulting to 0 on Vercel deployments, which kept older v1.0.0 devices from detecting newer updates.",
+        "Synced Vite __APP_BUILD__ and Android versionName/versionCode with package.json and changelog.json."
+      ],
+      "changed": [
+        "Bumped app version from v1.0.0 to v1.0.1 (Build #2) so existing v1.0.0 installs immediately show the Yes/No Update Available modal."
+      ]
+    },
+    {
       "version": "1.0.0",
+      "buildNumber": 1,
       "date": "2026-12-20",
       "title": "Responsive Layout, In-App Updater & Releases Portal",
       "summary": "Fixed shortcut cards overflow on mobile screens, upgraded the Update Available modal to download & install APKs directly inside the app with Yes/No options on every launch, and launched this auto-updated BRD & Releases page.",
