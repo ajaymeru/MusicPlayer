@@ -43,14 +43,29 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x android/gradlew
 
-      - name: Build Debug APK
+      - name: Build Android APK (signed release if secrets configured, else debug)
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
-
-      - name: Prepare APK and version.json for release
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk SoundVault.apk
-          cp public/version.json version.json
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "Building signed RELEASE APK..."
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > soundvault-release.jks
+            export SIGNING_STORE_FILE="$(pwd)/soundvault-release.jks"
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk ../SoundVault.apk
+            rm -f soundvault-release.jks
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 secret not set — building debug APK (temporary key). Updates may require uninstalling the previous version first."
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../SoundVault.apk
+          fi
+
+      - name: Prepare version.json for release
+        run: cp public/version.json version.json
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

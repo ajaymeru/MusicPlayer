@@ -11,15 +11,17 @@
       "title": "Fixed In-App Update Detection & Auto Version Increment",
       "summary": "Fixed CORS and build-number mismatch preventing the Update Available modal from appearing on older devices, and bumped release version to v1.0.1.",
       "added": [
-        "Added Access-Control-Allow-Origin and no-store cache headers for /version.json on Vercel so Android WebView always receives the latest release info.",
-        "Added npm run bump script to increment version (e.g. 1.0.1 → 1.0.2), Android versionCode/versionName, changelog.json, releases.html, and version.json together."
+        "Added consistent release keystore signing support in GitHub Actions so future updates install smoothly in-place without uninstalling.",
+        "Added npm run bump script and CORS headers on /version.json for reliable update detection."
       ],
       "fixed": [
-        "Fixed buildNumber defaulting to 0 on Vercel deployments, which kept older v1.0.0 devices from detecting newer updates.",
-        "Synced Vite __APP_BUILD__ and Android versionName/versionCode with package.json and changelog.json."
+        "Removed REQUEST_INSTALL_PACKAGES permission (the #1 trigger causing Google Play Protect 'Harmful app blocked' warnings on sideloaded APKs).",
+        "Disabled ProGuard minification in release builds so Capacitor native plugins keep working cleanly.",
+        "Fixed buildNumber defaulting to 0 on Vercel deployments."
       ],
       "changed": [
-        "Bumped app version from v1.0.0 to v1.0.1 (Build #2) so existing v1.0.0 installs immediately show the Yes/No Update Available modal."
+        "Yes, Update Now now opens the latest SoundVault.apk download cleanly in Android's browser instead of requesting high-risk unknown-app-installer privileges.",
+        "Bumped app version from v1.0.0 to v1.0.1 (Build #2)."
       ]
     },
     {

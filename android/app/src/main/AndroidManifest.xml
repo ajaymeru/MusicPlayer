@@ -48,7 +48,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Android 13+ (API 33+): Native "Allow access to music and audio" popup -->
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <!-- Android 12 and below (API <= 32): Legacy storage permission -->
