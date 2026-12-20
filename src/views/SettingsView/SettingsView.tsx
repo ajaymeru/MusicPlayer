@@ -43,14 +43,12 @@ export function SettingsView() {
   const dynamicArtTint = useSettingsStore((s) => s.dynamicArtTint);
   const defaultFadeOutSeconds = useSettingsStore((s) => s.defaultFadeOutSeconds);
   const ignoreShortClipsUnderSeconds = useSettingsStore((s) => s.ignoreShortClipsUnderSeconds);
-  const rememberPlaybackSpeed = useSettingsStore((s) => s.rememberPlaybackSpeed);
 
   const setTheme = useSettingsStore((s) => s.setTheme);
   const setAccentPreset = useSettingsStore((s) => s.setAccentPreset);
   const setDynamicArtTint = useSettingsStore((s) => s.setDynamicArtTint);
   const setDefaultFadeOutSeconds = useSettingsStore((s) => s.setDefaultFadeOutSeconds);
   const setIgnoreShortClipsUnderSeconds = useSettingsStore((s) => s.setIgnoreShortClipsUnderSeconds);
-  const setRememberPlaybackSpeed = useSettingsStore((s) => s.setRememberPlaybackSpeed);
 
   const tracks = useLibraryStore((s) => s.tracks);
   const permissionState = useLibraryStore((s) => s.permissionState);
@@ -173,18 +171,6 @@ export function SettingsView() {
             <option value={60}>Under 60s</option>
           </select>
         </div>
-
-        <label className={styles.toggleRow}>
-          <div>
-            <strong>Remember Playback Speed</strong>
-            <small>Keep selected speed after restarting the app</small>
-          </div>
-          <input
-            type="checkbox"
-            checked={rememberPlaybackSpeed}
-            onChange={(e) => setRememberPlaybackSpeed(e.target.checked)}
-          />
-        </label>
       </section>
 
       {nativeAndroid && (

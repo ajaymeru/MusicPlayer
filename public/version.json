@@ -1,16 +1,16 @@
 {
-  "version": "1.0.3",
-  "buildNumber": 4,
-  "downloadUrl": "https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk?v=1.0.3&b=4",
+  "version": "1.0.4",
+  "buildNumber": 5,
+  "downloadUrl": "https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk?v=1.0.4&b=5",
   "changelogUrl": "https://musicplayer-phi-rouge.vercel.app/releases.html",
-  "notes": "Removed the Sunset Coral accent preset and added a safe fallback to Electric Mint for older saved preferences.",
+  "notes": "Removed the Remember Playback Speed toggle from Settings; playback speed now always resets to 1x on app launch.",
   "added": [],
-  "changed": [],
-  "fixed": [
-    "Safely resets removed accent presets to Electric Mint on app startup."
+  "changed": [
+    "Playback speed now always starts at 1x on app launch."
   ],
+  "fixed": [],
   "removed": [
-    "Removed Sunset Coral accent color preset from Settings and design tokens."
+    "Removed Remember Playback Speed toggle from Settings and app preferences."
   ],
-  "updatedAt": "2026-12-20T08:48:04.794Z"
+  "updatedAt": "2026-12-20T08:58:06.568Z"
 }

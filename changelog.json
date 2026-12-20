@@ -5,6 +5,21 @@
   "apkUrl": "https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk",
   "releases": [
     {
+      "version": "1.0.4",
+      "buildNumber": 5,
+      "date": "2026-12-20",
+      "title": "Removed Remember Playback Speed setting",
+      "summary": "Removed the Remember Playback Speed toggle from Settings; playback speed now always resets to 1x on app launch.",
+      "added": [],
+      "changed": [
+        "Playback speed now always starts at 1x on app launch."
+      ],
+      "fixed": [],
+      "removed": [
+        "Removed Remember Playback Speed toggle from Settings and app preferences."
+      ]
+    },
+    {
       "version": "1.0.3",
       "buildNumber": 4,
       "date": "2026-12-20",

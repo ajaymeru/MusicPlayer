@@ -10,7 +10,6 @@ const DEFAULT_SETTINGS: AppSettings = {
   dynamicArtTint: true,
   defaultFadeOutSeconds: 15,
   ignoreShortClipsUnderSeconds: 0,
-  rememberPlaybackSpeed: false,
   hasCompletedPermissionOnboarding: false,
   activeMode: 'local',
   schemaVersion: 1,
@@ -42,7 +41,6 @@ interface SettingsStore extends AppSettings {
   setDynamicArtTint: (enabled: boolean) => void;
   setDefaultFadeOutSeconds: (seconds: number) => void;
   setIgnoreShortClipsUnderSeconds: (seconds: number) => void;
-  setRememberPlaybackSpeed: (enabled: boolean) => void;
   setHasCompletedPermissionOnboarding: (done: boolean) => void;
   setActiveMode: (mode: TrackSource) => void;
 }
@@ -55,7 +53,6 @@ export const useSettingsStore = create<SettingsStore>((set, get) => {
       dynamicArtTint,
       defaultFadeOutSeconds,
       ignoreShortClipsUnderSeconds,
-      rememberPlaybackSpeed,
       hasCompletedPermissionOnboarding,
       activeMode,
       schemaVersion,
@@ -66,7 +63,6 @@ export const useSettingsStore = create<SettingsStore>((set, get) => {
       dynamicArtTint,
       defaultFadeOutSeconds,
       ignoreShortClipsUnderSeconds,
-      rememberPlaybackSpeed,
       hasCompletedPermissionOnboarding,
       activeMode,
       schemaVersion,
@@ -121,11 +117,6 @@ export const useSettingsStore = create<SettingsStore>((set, get) => {
 
     setIgnoreShortClipsUnderSeconds: (ignoreShortClipsUnderSeconds) => {
       set({ ignoreShortClipsUnderSeconds });
-      persist();
-    },
-
-    setRememberPlaybackSpeed: (rememberPlaybackSpeed) => {
-      set({ rememberPlaybackSpeed });
       persist();
     },
 

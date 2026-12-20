@@ -5,7 +5,6 @@ import { isNativeAndroid } from '@/native/localAudioScanner';
 import type { PlaybackSnapshot, QueueContextMeta } from '@/types/music';
 import { useLibraryStore } from './libraryStore';
 import { useQueueStore } from './queueStore';
-import { useSettingsStore } from './settingsStore';
 import { useTimerStore } from './timerStore';
 import { useUIStore } from './uiStore';
 
@@ -130,9 +129,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
       const saved = await getKV<PlaybackSnapshot | null>(STORAGE_KEY, null);
       if (saved) {
         const vol = Number.isFinite(saved.volume) ? saved.volume : 1;
-        const rate = useSettingsStore.getState().rememberPlaybackSpeed
-          ? saved.playbackRate || 1
-          : 1;
+        const rate = 1;
         audioEngine.setVolume(vol);
         audioEngine.setPlaybackRate(rate);
         set({ volume: vol, playbackRate: rate });

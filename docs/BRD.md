@@ -179,7 +179,7 @@ Core user requirement — designed for effortless bedtime use:
 | `FR-801` | **Theme Mode** | Switch between **Light (Default)**, **Dark**, and **Follow System**. | P0 |
 | `FR-802` | **Accent Color Preset** | Choose from 5 curated accent themes (default: **Electric Mint**). | P1 |
 | `FR-803` | **Dynamic Album Art Tint** | Toggle subtle background ambient color extracted from current track cover art inside Now Playing. | P1 |
-| `FR-804` | **Audio & Sleep Defaults** | Configure default sleep timer fade-out length, short-clip filter, and playback speed reset behavior. | P1 |
+| `FR-804` | **Audio & Sleep Defaults** | Configure default sleep timer fade-out length and short-clip filter threshold. *(Playback speed always resets to `1x` on app restart.)* | P1 |
 | `FR-805` | **Music Access Status & Permissions** | Read-only **Auto-sync active** status with detected song count and **Manage App Permissions** button on Android. *(Local storage meter & playlist backup removed from Settings.)* | P1 |
 | `FR-806` | **In-App Update Modal** | Automatically checks `version.json` from the latest GitHub Release (silent when offline) comparing `version` and `buildNumber`. Prompts older Android APKs with an **Update Available** modal (`Download Update` / `Later` with 24h dismiss), plus a **Check for Updates** button in Settings. | P0 |
 
@@ -387,7 +387,7 @@ flowchart TD
    - Reorderable track list.
 10. **Settings Screen**
     - Appearance (**Light** / Dark / System, 5 Accent Presets, Dynamic Art Tint toggle).
-    - Playback & Sleep Timer (Default Fade-out, Short Clip Filter threshold, Playback Speed persistence).
+    - Playback & Sleep Timer (Default Fade-out, Short Clip Filter threshold).
     - Music Access (read-only *Auto-sync active* status + *Manage App Permissions* on Android).
     - About, Version/Build number, and **Check for Updates**.
 

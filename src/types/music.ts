@@ -110,7 +110,6 @@ export interface AppSettings {
   dynamicArtTint: boolean;
   defaultFadeOutSeconds: number;
   ignoreShortClipsUnderSeconds: number;
-  rememberPlaybackSpeed: boolean;
   hasCompletedPermissionOnboarding: boolean;
   activeMode: TrackSource;
   schemaVersion: number;
