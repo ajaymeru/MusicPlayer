@@ -16,7 +16,7 @@ A privacy-first, mobile-first **offline local music player** built for **Mode 1:
 2. Open the downloaded file and tap **Install** *(allow "Install unknown apps" if Android asks)*.
 3. Launch **SoundVault** and tap **Allow** when Android asks for music and audio access — all songs, albums, artists, and folders on your phone load automatically.
 
-See the full requirements and design system in [docs/BRD.md](docs/BRD.md).
+See the full requirements in [docs/BRD.md](docs/BRD.md) and the per-release update guide in [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md).
 
 ## Features (Mode 1 — Local Offline)
 - **Zero ads, zero trackers, 100% client-side** — audio files never leave your device.
