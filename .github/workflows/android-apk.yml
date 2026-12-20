@@ -5,6 +5,9 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -41,9 +44,27 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
+      - name: Rename APK for release
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk SoundVault.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: SoundVault-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: SoundVault.apk
           retention-days: 30
+
+      - name: Publish latest GitHub Release
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: SoundVault Android (Latest)
+          body: |
+            Automated Android APK build of **SoundVault** (Mode 1 — Local Offline Music Player).
+
+            - Tap **`SoundVault.apk`** below to download and install on Android.
+            - If prompted, allow **Install unknown apps** for your browser or Files app.
+            - On first launch, tap **Allow** when Android asks for music and audio access to load all phone folders automatically.
+          make_latest: true
+          files: SoundVault.apk

@@ -1,6 +1,18 @@
-# SoundVault — Ad-Free Offline Music Player (PWA)
+# SoundVault — Ad-Free Offline Music Player (Android APK + PWA)
 
-A privacy-first, mobile-first **Progressive Web App** built for **Mode 1: Local Offline Music Playback** with clean architectural hooks for a future **Mode 2: Online Mode**.
+A privacy-first, mobile-first **offline local music player** built for **Mode 1: Local Offline Playback** with clean architectural hooks for a future **Mode 2: Online Mode**.
+
+## Download Android APK
+
+[![Download SoundVault APK](https://img.shields.io/badge/Download-SoundVault.apk-10D98A?style=for-the-badge&logo=android&logoColor=white)](https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk)
+
+- **Direct Download (Latest):** [SoundVault.apk](https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk)
+- **All Releases:** [GitHub Releases](https://github.com/ajaymeru/MusicPlayer/releases)
+
+### Install Instructions (Android)
+1. Download **`SoundVault.apk`** on your Android phone.
+2. Open the downloaded file and tap **Install** *(allow "Install unknown apps" if Android asks)*.
+3. Launch **SoundVault** and tap **Allow** when Android asks for music and audio access — all songs, albums, artists, and folders on your phone load automatically.
 
 See the full requirements and design system in [docs/BRD.md](docs/BRD.md).
 
