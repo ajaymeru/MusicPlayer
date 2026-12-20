@@ -28,14 +28,36 @@ export interface NativeScanResult {
   count: number;
 }
 
+export interface NotificationPayload {
+  title: string;
+  artist: string;
+  album: string;
+  coverDataUrl?: string;
+  isPlaying: boolean;
+  duration: number;
+  position: number;
+}
+
+export interface NotificationActionEvent {
+  action: 'play' | 'pause' | 'next' | 'prev' | 'seek';
+  seekSeconds?: number;
+}
+
 export interface LocalAudioScannerPlugin {
   checkAudioPermission(): Promise<NativePermissionResult>;
   requestAudioPermission(): Promise<NativePermissionResult>;
+  requestNotificationPermission(): Promise<NativePermissionResult>;
   scanDeviceAudio(): Promise<NativeScanResult>;
+  updateNotification(payload: NotificationPayload): Promise<void>;
+  clearNotification(): Promise<void>;
   openAppSettings(): Promise<void>;
   addListener(
     eventName: 'mediaStoreChanged',
     listenerFunc: () => void
+  ): Promise<PluginListenerHandle>;
+  addListener(
+    eventName: 'notificationAction',
+    listenerFunc: (event: NotificationActionEvent) => void
   ): Promise<PluginListenerHandle>;
 }
 

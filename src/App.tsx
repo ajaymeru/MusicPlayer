@@ -3,6 +3,7 @@ import { ToastContainer } from '@/components/common/ToastContainer';
 import { AppShell } from '@/components/layout/AppShell';
 import { PlaylistEditorModal } from '@/components/modals/PlaylistEditorModal';
 import { TrackInfoModal } from '@/components/modals/TrackInfoModal';
+import { UpdateModal } from '@/components/modals/UpdateModal';
 import { PermissionGate } from '@/components/onboarding/PermissionGate';
 import { MiniPlayer } from '@/components/player/MiniPlayer';
 import { NowPlaying } from '@/components/player/NowPlaying';
@@ -10,6 +11,11 @@ import { QueueSheet } from '@/components/player/QueueSheet';
 import { SleepTimerSheet } from '@/components/player/SleepTimerSheet';
 import { AddToPlaylistSheet } from '@/components/tracks/AddToPlaylistSheet';
 import { TrackMenuSheet } from '@/components/tracks/TrackMenuSheet';
+import {
+  checkForAppUpdate,
+  isUpdateDismissed,
+  type RemoteVersionInfo,
+} from '@/services/updateService';
 import { useLibraryStore } from '@/store/libraryStore';
 import { usePlayerStore } from '@/store/playerStore';
 import { useQueueStore } from '@/store/queueStore';
@@ -28,6 +34,7 @@ export function App() {
   const isImporting = useLibraryStore((s) => s.isImporting);
   const trackCount = useLibraryStore((s) => s.tracks.length);
   const [ready, setReady] = useState(false);
+  const [availableUpdate, setAvailableUpdate] = useState<RemoteVersionInfo | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -45,6 +52,18 @@ export function App() {
       active = false;
     };
   }, []);
+
+  // Silent background update check for installed Android APKs (skipped when offline)
+  useEffect(() => {
+    if (!ready || !isNativeAndroid()) return;
+    const timer = window.setTimeout(async () => {
+      const res = await checkForAppUpdate();
+      if (res.hasUpdate && res.remote && !(await isUpdateDismissed(res.remote))) {
+        setAvailableUpdate(res.remote);
+      }
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [ready]);
 
   if (!ready) {
     return null;
@@ -81,6 +100,7 @@ export function App() {
       <AddToPlaylistSheet />
       <PlaylistEditorModal />
       <TrackInfoModal />
+      <UpdateModal update={availableUpdate} onClose={() => setAvailableUpdate(null)} />
       <ToastContainer />
     </>
   );

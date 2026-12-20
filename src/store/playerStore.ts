@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { getKV, setKV } from '@/db/database';
 import { audioEngine } from '@/services/audioEngine';
+import { isNativeAndroid } from '@/native/localAudioScanner';
 import type { PlaybackSnapshot, QueueContextMeta } from '@/types/music';
 import { useLibraryStore } from './libraryStore';
 import { useQueueStore } from './queueStore';
@@ -115,6 +116,10 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
           const stopped = useTimerStore.getState().evaluate();
           if (stopped) {
             useUIStore.getState().showToast('Sleep timer stopped playback', 'info');
+          }
+          // Silently pick up any songs added or deleted while app was in background
+          if (isNativeAndroid() && useLibraryStore.getState().permissionState === 'granted') {
+            void useLibraryStore.getState().scanNativeDeviceAudio(true);
           }
         }
       });

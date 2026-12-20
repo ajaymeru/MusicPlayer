@@ -5,7 +5,6 @@ import {
   Home,
   Library,
   Plus,
-  RefreshCw,
   Search,
   Settings,
   WifiOff,
@@ -40,7 +39,6 @@ export function AppShell({ children, miniPlayer }: AppShellProps) {
   const permissionState = useLibraryStore((s) => s.permissionState);
   const linkedFolder = useLibraryStore((s) => s.linkedFolder);
   const reconnectFolderPermission = useLibraryStore((s) => s.reconnectFolderPermission);
-  const scanNativeDeviceAudio = useLibraryStore((s) => s.scanNativeDeviceAudio);
   const showToast = useUIStore((s) => s.showToast);
   const { openFilePicker, openFolderPicker, renderInputs } = useImportMusic();
   const nativeAndroid = isNativeAndroid();
@@ -90,30 +88,18 @@ export function AppShell({ children, miniPlayer }: AppShellProps) {
           </button>
         </nav>
 
-        <div className={styles.sideFooter}>
-          {nativeAndroid ? (
-            <button
-              type="button"
-              className={styles.sideFolderBtn}
-              disabled={isImporting}
-              onClick={() => void scanNativeDeviceAudio(false)}
-            >
-              <RefreshCw size={18} />
-              <span>Rescan Device</span>
+        {!nativeAndroid && (
+          <div className={styles.sideFooter}>
+            <button type="button" className={styles.sideImportBtn} onClick={openFilePicker}>
+              <Plus size={18} />
+              <span>Import Music</span>
             </button>
-          ) : (
-            <>
-              <button type="button" className={styles.sideImportBtn} onClick={openFilePicker}>
-                <Plus size={18} />
-                <span>Import Music</span>
-              </button>
-              <button type="button" className={styles.sideFolderBtn} onClick={openFolderPicker}>
-                <FolderPlus size={18} />
-                <span>Import Folder</span>
-              </button>
-            </>
-          )}
-        </div>
+            <button type="button" className={styles.sideFolderBtn} onClick={openFolderPicker}>
+              <FolderPlus size={18} />
+              <span>Import Folder</span>
+            </button>
+          </div>
+        )}
       </aside>
 
       {/* Main Column */}
@@ -138,24 +124,7 @@ export function AppShell({ children, miniPlayer }: AppShellProps) {
           </div>
 
           <div className={styles.headerRight}>
-            {nativeAndroid ? (
-              <button
-                type="button"
-                className={styles.headerBtn}
-                disabled={isImporting}
-                onClick={async () => {
-                  const res = await scanNativeDeviceAudio(false);
-                  if (res) {
-                    const removedPart = res.removed ? `, ${res.removed} removed` : '';
-                    showToast(`Synced: ${res.added} added${removedPart}`, 'success');
-                  }
-                }}
-                aria-label="Rescan device music"
-                title="Rescan device music"
-              >
-                <RefreshCw size={20} />
-              </button>
-            ) : (
+            {!nativeAndroid && (
               <button
                 type="button"
                 className={styles.headerBtn}

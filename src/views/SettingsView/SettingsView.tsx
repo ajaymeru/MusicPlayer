@@ -1,27 +1,27 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Check,
   Download,
   FolderOpen,
-  HardDrive,
   Monitor,
   Moon,
   RefreshCw,
   ShieldCheck,
   Sun,
-  Trash2,
-  Unlink,
   Upload,
 } from 'lucide-react';
-import { getStorageInfo, supportsDirectoryPicker } from '@/db/storageAdapter';
+import { UpdateModal } from '@/components/modals/UpdateModal';
 import { isNativeAndroid } from '@/native/localAudioScanner';
 import { exportPlaylistsAsJson, parsePlaylistBackup } from '@/services/backupService';
+import {
+  checkForAppUpdate,
+  getCurrentAppVersion,
+  type RemoteVersionInfo,
+} from '@/services/updateService';
 import { useLibraryStore } from '@/store/libraryStore';
-import { usePlayerStore } from '@/store/playerStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUIStore } from '@/store/uiStore';
-import type { AccentPreset, StorageInfo, ThemeMode } from '@/types/music';
-import { formatFileSize } from '@/utils/format';
+import type { AccentPreset, ThemeMode } from '@/types/music';
 import styles from './SettingsView.module.scss';
 
 const ACCENT_OPTIONS: Array<{ id: AccentPreset; label: string; swatch: string }> = [
@@ -55,74 +55,34 @@ export function SettingsView() {
 
   const tracks = useLibraryStore((s) => s.tracks);
   const playlists = useLibraryStore((s) => s.playlists);
-  const linkedFolder = useLibraryStore((s) => s.linkedFolder);
   const permissionState = useLibraryStore((s) => s.permissionState);
-  const isImporting = useLibraryStore((s) => s.isImporting);
-  const grantFolderPermission = useLibraryStore((s) => s.grantFolderPermission);
-  const reconnectFolderPermission = useLibraryStore((s) => s.reconnectFolderPermission);
-  const rescanLinkedFolder = useLibraryStore((s) => s.rescanLinkedFolder);
-  const scanNativeDeviceAudio = useLibraryStore((s) => s.scanNativeDeviceAudio);
   const openNativeAppSettings = useLibraryStore((s) => s.openNativeAppSettings);
-  const disconnectLinkedFolder = useLibraryStore((s) => s.disconnectLinkedFolder);
   const importPlaylistsBatch = useLibraryStore((s) => s.importPlaylistsBatch);
-  const clearLibrary = useLibraryStore((s) => s.clearLibrary);
-  const stopAndClear = usePlayerStore((s) => s.stopAndClear);
   const showToast = useUIStore((s) => s.showToast);
 
   const nativeAndroid = isNativeAndroid();
-  const hasLiveFolderApi = supportsDirectoryPicker();
-
-  const handleLinkFolder = async () => {
-    const res = await grantFolderPermission();
-    if (res.status === 'granted') {
-      showToast(
-        `Synced "${res.result ? res.result.added + ' new song(s)' : 'music folder'}"`,
-        'success'
-      );
-    } else if (res.status === 'unsupported') {
-      showToast('Folder live-linking is not supported in this browser. Use Import instead.', 'info');
-    } else if (res.status === 'denied') {
-      showToast('Permission denied', 'warning');
-    }
-  };
-
-  const handleRescan = async () => {
-    if (nativeAndroid) {
-      const res = await scanNativeDeviceAudio(false);
-      if (res) {
-        const removedPart = res.removed ? `, ${res.removed} removed` : '';
-        showToast(`Synced: ${res.added} added${removedPart}`, 'success');
-      }
-      return;
-    }
-    if (permissionState === 'prompt') {
-      const p = await reconnectFolderPermission();
-      if (p !== 'granted') return;
-      showToast('Folder reconnected & syncing', 'success');
-      return;
-    }
-    const res = await rescanLinkedFolder(false);
-    if (res) {
-      const removedPart = res.removed ? `, ${res.removed} removed` : '';
-      showToast(`Synced: ${res.added} added${removedPart}`, 'success');
-    }
-  };
-
-  const handleDisconnect = async () => {
-    if (!window.confirm('Disconnect this music folder? Tracks from this folder will be removed from the app library (your actual files stay safe).')) {
-      return;
-    }
-    stopAndClear();
-    await disconnectLinkedFolder();
-    showToast('Music folder disconnected', 'info');
-  };
-
-  const [storage, setStorage] = useState<StorageInfo | null>(null);
   const importRef = useRef<HTMLInputElement | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [foundUpdate, setFoundUpdate] = useState<RemoteVersionInfo | null>(null);
+  const { version: appVersion, buildNumber: appBuild } = getCurrentAppVersion();
 
-  useEffect(() => {
-    void getStorageInfo().then(setStorage);
-  }, [tracks.length]);
+  const handleCheckUpdate = async () => {
+    if (!navigator.onLine) {
+      showToast("You're offline — connect to check for updates", 'warning');
+      return;
+    }
+    setCheckingUpdate(true);
+    try {
+      const res = await checkForAppUpdate();
+      if (res.hasUpdate && res.remote) {
+        setFoundUpdate(res.remote);
+      } else {
+        showToast(`You're on the latest version (v${appVersion})`, 'success');
+      }
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
 
   const handleImportBackup = async (file: File | undefined) => {
     if (!file) return;
@@ -138,19 +98,6 @@ export function SettingsView() {
       showToast('Invalid playlist backup file', 'error');
     }
   };
-
-  const handleReset = async () => {
-    if (!window.confirm('Clear all imported songs and playlists from this device?')) return;
-    stopAndClear();
-    await clearLibrary();
-    setStorage(await getStorageInfo());
-    showToast('Local library cleared', 'info');
-  };
-
-  const usagePercent =
-    storage && storage.quotaBytes > 0
-      ? Math.min(100, Math.round((storage.usageBytes / storage.quotaBytes) * 100))
-      : 0;
 
   return (
     <div className={styles.page}>
@@ -259,117 +206,37 @@ export function SettingsView() {
         </label>
       </section>
 
-      <section className={styles.card}>
-        <h2>Music Folder Access</h2>
-
-        {linkedFolder ? (
-          <>
-            <div className={styles.storageBox}>
-              <div className={styles.storageHeader}>
-                <span className={styles.storageTitle}>
-                  <FolderOpen size={16} />
-                  <span>{linkedFolder.name}</span>
-                </span>
-                <span className={styles.storageBadge}>
-                  {permissionState === 'granted' ? 'Connected' : 'Needs Permission'}
-                </span>
-              </div>
-              <small className={styles.storageSub}>
-                {linkedFolder.trackCount} songs indexed • Last synced{' '}
-                {new Date(linkedFolder.lastSyncedAt).toLocaleString()}
-              </small>
-            </div>
-
-            <div className={styles.backupActions}>
-              <button
-                type="button"
-                className={styles.actionBtn}
-                onClick={() => void handleRescan()}
-                disabled={isImporting}
-              >
-                <RefreshCw size={16} />
-                <span>{permissionState === 'prompt' ? 'Allow Access' : 'Rescan Device'}</span>
-              </button>
-              {nativeAndroid ? (
-                <button
-                  type="button"
-                  className={styles.actionBtn}
-                  onClick={() => void openNativeAppSettings()}
-                >
-                  <FolderOpen size={16} />
-                  <span>App Permissions</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className={styles.actionBtn}
-                  onClick={() => void handleLinkFolder()}
-                >
-                  <FolderOpen size={16} />
-                  <span>Change Folder</span>
-                </button>
-              )}
-            </div>
-
-            {!nativeAndroid && (
-              <button
-                type="button"
-                className={styles.dangerBtn}
-                onClick={() => void handleDisconnect()}
-              >
-                <Unlink size={16} />
-                <span>Disconnect Folder</span>
-              </button>
-            )}
-          </>
-        ) : (
-          <div className={styles.settingBlock}>
-            <small className={styles.storageSub}>
-              {hasLiveFolderApi
-                ? 'Link a Music folder on your device to stream directly without copying files and auto-sync new songs.'
-                : 'This browser uses offline app storage instead of live folder handles. Use the Import button to add folders or songs.'}
-            </small>
-            {hasLiveFolderApi && (
-              <button
-                type="button"
-                className={styles.actionBtn}
-                onClick={() => void handleLinkFolder()}
-              >
+      {nativeAndroid && (
+        <section className={styles.card}>
+          <h2>Music Access</h2>
+          <div className={styles.storageBox}>
+            <div className={styles.storageHeader}>
+              <span className={styles.storageTitle}>
                 <FolderOpen size={16} />
-                <span>Grant Music Folder Access</span>
-              </button>
-            )}
+                <span>All Device Music</span>
+              </span>
+              <span className={styles.storageBadge}>
+                {permissionState === 'granted' ? 'Auto-sync active' : 'Permission needed'}
+              </span>
+            </div>
+            <small className={styles.storageSub}>
+              {tracks.length} {tracks.length === 1 ? 'song' : 'songs'} detected • New songs added
+              to your phone appear automatically.
+            </small>
           </div>
-        )}
-      </section>
+          <button
+            type="button"
+            className={styles.actionBtn}
+            onClick={() => void openNativeAppSettings()}
+          >
+            <FolderOpen size={16} />
+            <span>Manage App Permissions</span>
+          </button>
+        </section>
+      )}
 
       <section className={styles.card}>
-        <h2>Storage &amp; Backup</h2>
-
-        <div className={styles.storageBox}>
-          <div className={styles.storageHeader}>
-            <span className={styles.storageTitle}>
-              <HardDrive size={16} />
-              <span>
-                {storage ? `${formatFileSize(storage.usageBytes)} used` : 'Calculating...'}
-              </span>
-            </span>
-            <span className={styles.storageBadge}>
-              {storage?.backend === 'opfs' ? 'OPFS' : 'IndexedDB'}
-              {storage?.persisted ? ' • Protected' : ''}
-            </span>
-          </div>
-          <div className={styles.meterTrack}>
-            <div className={styles.meterFill} style={{ width: `${Math.max(usagePercent, tracks.length > 0 ? 2 : 0)}%` }} />
-          </div>
-          <small className={styles.storageSub}>
-            {tracks.length} songs • {playlists.length} playlists stored locally
-            {storage && storage.quotaBytes > 0
-              ? ` • ${formatFileSize(storage.quotaBytes)} available`
-              : ''}
-          </small>
-        </div>
-
+        <h2>Playlists Backup</h2>
         <div className={styles.backupActions}>
           <button
             type="button"
@@ -402,25 +269,32 @@ export function SettingsView() {
             onChange={(e) => void handleImportBackup(e.target.files?.[0])}
           />
         </div>
-
-        <button
-          type="button"
-          className={styles.dangerBtn}
-          onClick={() => void handleReset()}
-          disabled={tracks.length === 0 && playlists.length === 0}
-        >
-          <Trash2 size={16} />
-          <span>Clear Local Library</span>
-        </button>
       </section>
 
       <section className={styles.about}>
         <ShieldCheck size={18} />
         <div>
-          <strong>SoundVault v1.0 — Local Offline Mode</strong>
+          <strong>
+            SoundVault v{appVersion}
+            {appBuild > 0 ? ` (Build #${appBuild})` : ''}
+          </strong>
           <small>Zero ads. Zero tracking. Mode 2 (Online) coming later.</small>
         </div>
       </section>
+
+      {nativeAndroid && (
+        <button
+          type="button"
+          className={styles.actionBtn}
+          disabled={checkingUpdate}
+          onClick={() => void handleCheckUpdate()}
+        >
+          <RefreshCw size={16} />
+          <span>{checkingUpdate ? 'Checking...' : 'Check for Updates'}</span>
+        </button>
+      )}
+
+      <UpdateModal update={foundUpdate} onClose={() => setFoundUpdate(null)} />
     </div>
   );
 }

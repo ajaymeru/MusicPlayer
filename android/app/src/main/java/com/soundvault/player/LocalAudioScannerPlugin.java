@@ -24,6 +24,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
+import androidx.core.content.ContextCompat;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.util.ArrayList;
@@ -43,6 +44,10 @@ import java.util.concurrent.Executors;
         @Permission(
             alias = "legacyStorage",
             strings = { Manifest.permission.READ_EXTERNAL_STORAGE }
+        ),
+        @Permission(
+            alias = "notifications",
+            strings = { Manifest.permission.POST_NOTIFICATIONS }
         )
     }
 )
@@ -55,6 +60,14 @@ public class LocalAudioScannerPlugin extends Plugin {
     public void load() {
         super.load();
         registerMediaObserver();
+        MusicNotificationService.setActionCallback((action, seekMs) -> {
+            JSObject payload = new JSObject();
+            payload.put("action", action);
+            if (seekMs >= 0) {
+                payload.put("seekSeconds", seekMs / 1000.0);
+            }
+            notifyListeners("notificationAction", payload);
+        });
     }
 
     private void registerMediaObserver() {
@@ -119,6 +132,68 @@ public class LocalAudioScannerPlugin extends Plugin {
     private void audioPermissionCallback(PluginCall call) {
         PermissionState state = getPermissionState(getActivePermissionAlias());
         call.resolve(buildPermissionResult(state));
+    }
+
+    @PluginMethod
+    public void requestNotificationPermission(PluginCall call) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            call.resolve(buildPermissionResult(PermissionState.GRANTED));
+            return;
+        }
+        if (getPermissionState("notifications") == PermissionState.GRANTED) {
+            call.resolve(buildPermissionResult(PermissionState.GRANTED));
+            return;
+        }
+        requestPermissionForAlias("notifications", call, "notificationPermissionCallback");
+    }
+
+    @PermissionCallback
+    private void notificationPermissionCallback(PluginCall call) {
+        call.resolve(buildPermissionResult(getPermissionState("notifications")));
+    }
+
+    @PluginMethod
+    public void updateNotification(PluginCall call) {
+        String title = call.getString("title", "SoundVault");
+        String artist = call.getString("artist", "");
+        String album = call.getString("album", "");
+        String cover = call.getString("coverDataUrl", "");
+        boolean isPlaying = Boolean.TRUE.equals(call.getBoolean("isPlaying", false));
+        double durationSec = call.getDouble("duration", 0.0);
+        double positionSec = call.getDouble("position", 0.0);
+
+        Intent intent = new Intent(getContext(), MusicNotificationService.class);
+        intent.setAction(MusicNotificationService.ACTION_UPDATE);
+        intent.putExtra(MusicNotificationService.EXTRA_TITLE, title);
+        intent.putExtra(MusicNotificationService.EXTRA_ARTIST, artist);
+        intent.putExtra(MusicNotificationService.EXTRA_ALBUM, album);
+        intent.putExtra(MusicNotificationService.EXTRA_COVER, cover);
+        intent.putExtra(MusicNotificationService.EXTRA_IS_PLAYING, isPlaying);
+        intent.putExtra(MusicNotificationService.EXTRA_DURATION_MS, Math.round(durationSec * 1000.0));
+        intent.putExtra(MusicNotificationService.EXTRA_POSITION_MS, Math.round(positionSec * 1000.0));
+
+        try {
+            if (isPlaying) {
+                ContextCompat.startForegroundService(getContext(), intent);
+            } else {
+                getContext().startService(intent);
+            }
+        } catch (Exception ignored) {
+            // Safe fallback on strict OEM background restrictions
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void clearNotification(PluginCall call) {
+        Intent intent = new Intent(getContext(), MusicNotificationService.class);
+        intent.setAction(MusicNotificationService.ACTION_STOP);
+        try {
+            getContext().stopService(intent);
+        } catch (Exception ignored) {
+            // Ignore
+        }
+        call.resolve();
     }
 
     @PluginMethod
@@ -342,6 +417,7 @@ public class LocalAudioScannerPlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() {
+        MusicNotificationService.setActionCallback(null);
         if (mediaObserver != null) {
             try {
                 getContext().getContentResolver().unregisterContentObserver(mediaObserver);

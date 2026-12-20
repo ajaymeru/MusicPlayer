@@ -1,4 +1,5 @@
 import { resolveTrackPlaybackSource, type ResolvedPlaybackSource } from '@/db/storageAdapter';
+import { isNativeAndroid, LocalAudioScanner } from '@/native/localAudioScanner';
 import type { Track } from '@/types/music';
 
 export interface AudioEngineCallbacks {
@@ -20,9 +21,13 @@ export interface AudioEngineCallbacks {
 class AudioEngine {
   private audio: HTMLAudioElement;
   private activeSource: ResolvedPlaybackSource | null = null;
+  private activeTrack: Track | null = null;
   private callbacks: AudioEngineCallbacks | null = null;
   private baseVolume = 1;
   private loadSequence = 0;
+  private nativeListenerAttached = false;
+  private notificationPermissionAsked = false;
+  private lastNotificationSyncAt = 0;
 
   constructor() {
     this.audio = new Audio();
@@ -46,11 +51,13 @@ class AudioEngine {
     this.audio.addEventListener('play', () => {
       this.callbacks?.onPlayStateChange(true);
       this.updateMediaPlaybackState('playing');
+      this.syncNativeNotification(true, true);
     });
 
     this.audio.addEventListener('pause', () => {
       this.callbacks?.onPlayStateChange(false);
       this.updateMediaPlaybackState('paused');
+      this.syncNativeNotification(false, true);
     });
 
     this.audio.addEventListener('ended', () => {
@@ -70,6 +77,51 @@ class AudioEngine {
   public init(callbacks: AudioEngineCallbacks) {
     this.callbacks = callbacks;
     this.registerMediaSessionHandlers();
+    this.registerNativeNotificationHandlers();
+  }
+
+  private registerNativeNotificationHandlers() {
+    if (!isNativeAndroid() || this.nativeListenerAttached) return;
+    this.nativeListenerAttached = true;
+
+    void LocalAudioScanner.addListener('notificationAction', (event) => {
+      switch (event.action) {
+        case 'play':
+          void this.play();
+          break;
+        case 'pause':
+          this.pause();
+          break;
+        case 'next':
+          this.callbacks?.onNext();
+          break;
+        case 'prev':
+          this.callbacks?.onPrev();
+          break;
+        case 'seek':
+          if (typeof event.seekSeconds === 'number') {
+            this.seek(event.seekSeconds);
+          }
+          break;
+      }
+    });
+  }
+
+  private syncNativeNotification(isPlaying: boolean, force = false) {
+    if (!isNativeAndroid() || !this.activeTrack) return;
+    const now = Date.now();
+    if (!force && now - this.lastNotificationSyncAt < 2500) return;
+    this.lastNotificationSyncAt = now;
+
+    void LocalAudioScanner.updateNotification({
+      title: this.activeTrack.title,
+      artist: this.activeTrack.artist,
+      album: this.activeTrack.album,
+      coverDataUrl: this.activeTrack.coverDataUrl,
+      isPlaying,
+      duration: this.getDuration() || this.activeTrack.duration || 0,
+      position: this.getCurrentTime(),
+    });
   }
 
   private registerMediaSessionHandlers() {
@@ -162,10 +214,12 @@ class AudioEngine {
         this.activeSource.revoke();
       }
       this.activeSource = nextSource;
+      this.activeTrack = track;
 
       this.audio.src = nextSource.url;
       this.audio.volume = this.baseVolume;
       this.updateMediaSessionMetadata(track);
+      this.syncNativeNotification(autoPlay, true);
 
       if (startTime > 0) {
         const applySeek = () => {
@@ -197,6 +251,10 @@ class AudioEngine {
 
   public async play(): Promise<void> {
     this.audio.volume = this.baseVolume;
+    if (isNativeAndroid() && !this.notificationPermissionAsked) {
+      this.notificationPermissionAsked = true;
+      void LocalAudioScanner.requestNotificationPermission().catch(() => undefined);
+    }
     try {
       await this.audio.play();
     } catch (err) {
@@ -219,7 +277,11 @@ class AudioEngine {
       this.activeSource.revoke();
       this.activeSource = null;
     }
+    this.activeTrack = null;
     this.updateMediaPlaybackState('none');
+    if (isNativeAndroid()) {
+      void LocalAudioScanner.clearNotification().catch(() => undefined);
+    }
   }
 
   public seek(seconds: number): void {
@@ -227,6 +289,7 @@ class AudioEngine {
     const clamped = Math.max(0, dur > 0 ? Math.min(seconds, dur) : seconds);
     try {
       this.audio.currentTime = clamped;
+      this.syncNativeNotification(this.isPlaying(), true);
     } catch {
       // Ignore if media not ready
     }
