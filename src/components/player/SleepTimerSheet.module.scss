@@ -1,0 +1,215 @@
+@use '@/styles/variables' as v;
+@use '@/styles/typography' as t;
+@use '@/styles/mixins' as m;
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-5;
+}
+
+.activeCard {
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-3;
+  padding: v.$space-4;
+  border-radius: v.$radius-lg;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+}
+
+.activeIcon {
+  color: var(--accent);
+  display: none;
+}
+
+.activeText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+
+.activeLabel {
+  @include t.meta-text;
+  color: var(--text-secondary);
+}
+
+.countdown {
+  @include t.display-title;
+  @include t.tabular-nums;
+  color: var(--accent);
+}
+
+.activeActions {
+  display: flex;
+  justify-content: center;
+  gap: v.$space-2;
+}
+
+.extendBtn,
+.cancelBtn {
+  @include m.button-reset;
+  @include m.pressable;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: v.$space-2 v.$space-3;
+  border-radius: v.$radius-full;
+  @include t.meta-text;
+  font-weight: t.$weight-semibold;
+}
+
+.extendBtn {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.cancelBtn {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-3;
+
+  h3 {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    @include t.meta-text;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+  }
+}
+
+.presetGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: v.$space-2;
+}
+
+.presetBtn {
+  @include m.button-reset;
+  @include m.pressable;
+  padding: v.$space-3;
+  border-radius: v.$radius-md;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border-subtle);
+  @include t.row-title;
+  @include t.tabular-nums;
+  color: var(--text-primary);
+
+  &:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
+.inlineRow {
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: v.$space-3;
+  border-radius: v.$radius-md;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  @include t.row-title;
+  @include t.tabular-nums;
+
+  &:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+}
+
+.unit {
+  @include t.meta-text;
+  color: var(--text-secondary);
+}
+
+.setBtn {
+  @include m.button-reset;
+  @include m.pressable;
+  padding: v.$space-3 v.$space-5;
+  border-radius: v.$radius-full;
+  background: var(--accent);
+  color: var(--on-accent);
+  @include t.meta-text;
+  font-weight: t.$weight-semibold;
+  flex-shrink: 0;
+}
+
+.optionRow {
+  @include m.button-reset;
+  @include m.pressable;
+  display: flex;
+  align-items: center;
+  gap: v.$space-3;
+  padding: v.$space-3 v.$space-4;
+  border-radius: v.$radius-md;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border-subtle);
+  text-align: left;
+
+  &:hover {
+    border-color: var(--accent);
+  }
+}
+
+.optIcon {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.optMeta {
+  display: flex;
+  flex-direction: column;
+
+  strong {
+    @include t.row-title;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+  }
+
+  small {
+    @include t.meta-text;
+    color: var(--text-secondary);
+  }
+}
+
+.fadeChips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: v.$space-2;
+}
+
+.fadeChip {
+  @include m.button-reset;
+  @include m.pressable;
+  padding: v.$space-2;
+  border-radius: v.$radius-full;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border-subtle);
+  @include t.meta-text;
+  @include t.tabular-nums;
+  color: var(--text-secondary);
+}
+
+.fadeActive {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: t.$weight-semibold;
+}

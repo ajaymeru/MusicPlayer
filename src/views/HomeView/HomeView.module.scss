@@ -1,0 +1,312 @@
+@use '@/styles/variables' as v;
+@use '@/styles/typography' as t;
+@use '@/styles/mixins' as m;
+
+.page {
+  max-width: v.$content-max-width;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-6;
+}
+
+.topRow {
+  @include m.flex-between;
+  gap: v.$space-4;
+}
+
+.greeting {
+  margin: 0;
+  @include t.display-title;
+  color: var(--text-primary);
+}
+
+.stats {
+  margin: 4px 0 0;
+  @include t.subtitle-text;
+  color: var(--text-secondary);
+}
+
+.addChip {
+  @include m.button-reset;
+  @include m.pressable;
+  display: inline-flex;
+  align-items: center;
+  gap: v.$space-1;
+  padding: v.$space-2 v.$space-4;
+  border-radius: v.$radius-full;
+  background: var(--accent-soft);
+  color: var(--accent);
+  @include t.meta-text;
+  font-weight: t.$weight-semibold;
+}
+
+.quickGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: v.$space-3;
+
+  @include m.respond-lg {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.quickCard {
+  @include m.button-reset;
+  @include m.pressable;
+  display: flex;
+  align-items: center;
+  gap: v.$space-3;
+  padding: v.$space-3;
+  border-radius: v.$radius-md;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  text-align: left;
+
+  &:hover {
+    background: var(--bg-elevated-hover);
+    border-color: var(--border-strong);
+  }
+}
+
+.quickIcon {
+  @include m.touch-target(40px);
+  border-radius: v.$radius-sm;
+  flex-shrink: 0;
+}
+
+.iconFav {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.iconNew {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.iconRecent {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+
+.iconTop {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.quickText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  strong {
+    @include t.row-title;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    @include m.truncate;
+  }
+
+  small {
+    @include t.meta-text;
+    color: var(--text-secondary);
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-3;
+}
+
+.sectionHeader {
+  @include m.flex-between;
+
+  h2 {
+    margin: 0;
+    @include t.section-heading;
+    color: var(--text-primary);
+  }
+}
+
+.textLink {
+  @include m.button-reset;
+  @include t.meta-text;
+  font-weight: t.$weight-semibold;
+  color: var(--accent);
+  padding: v.$space-1 v.$space-2;
+}
+
+.carousel {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(132px, 148px);
+  gap: v.$space-3;
+  overflow-x: auto;
+  padding-bottom: v.$space-1;
+  @include m.hide-scrollbar;
+}
+
+.mediaCard {
+  @include m.button-reset;
+  @include m.pressable;
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-2;
+  text-align: left;
+  min-width: 0;
+
+  &:hover .playBadge {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mediaArt {
+  position: relative;
+  width: 100%;
+}
+
+.playBadge {
+  position: absolute;
+  right: v.$space-2;
+  bottom: v.$space-2;
+  width: 34px;
+  height: 34px;
+  border-radius: v.$radius-full;
+  background: var(--accent);
+  color: var(--on-accent);
+  @include m.flex-center;
+  box-shadow: var(--shadow-mini-player);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity v.$duration-fast v.$ease-swift, transform v.$duration-fast v.$ease-swift;
+}
+
+.cardTitle {
+  @include t.row-title;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  @include m.truncate;
+}
+
+.cardSub {
+  @include t.meta-text;
+  color: var(--text-secondary);
+  @include m.truncate;
+  margin-top: -4px;
+}
+
+.emptyPlaylistCard {
+  @include m.button-reset;
+  @include m.pressable;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: v.$space-2;
+  padding: v.$space-5;
+  border-radius: v.$radius-md;
+  background: var(--bg-elevated);
+  border: 1px dashed var(--border-strong);
+  color: var(--text-secondary);
+  @include t.row-title;
+
+  &:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+}
+
+.trackList {
+  display: flex;
+  flex-direction: column;
+}
+
+// Empty State / Onboarding
+.emptyWrap {
+  min-height: 70dvh;
+  max-width: 440px;
+  margin: 0 auto;
+  @include m.flex-center;
+  flex-direction: column;
+  text-align: center;
+  gap: v.$space-4;
+  padding: v.$space-6 v.$space-2;
+}
+
+.heroBadge {
+  width: 88px;
+  height: 88px;
+  border-radius: v.$radius-2xl;
+  background: var(--accent-soft);
+  color: var(--accent);
+  @include m.flex-center;
+  box-shadow: 0 12px 40px var(--accent-glow);
+  margin-bottom: v.$space-2;
+}
+
+.heroTitle {
+  margin: 0;
+  @include t.display-title;
+  color: var(--text-primary);
+}
+
+.heroSub {
+  margin: 0;
+  @include t.body-text;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.heroActions {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: v.$space-3;
+  margin-top: v.$space-2;
+}
+
+.primaryBtn {
+  @include m.button-reset;
+  @include m.pressable;
+  @include m.flex-center;
+  gap: v.$space-2;
+  width: 100%;
+  padding: v.$space-4 v.$space-6;
+  border-radius: v.$radius-full;
+  background: var(--accent);
+  color: var(--on-accent);
+  @include t.row-title;
+  font-weight: t.$weight-semibold;
+
+  &:hover {
+    background: var(--accent-hover);
+  }
+}
+
+.secondaryBtn {
+  @include m.button-reset;
+  @include m.pressable;
+  @include m.flex-center;
+  gap: v.$space-2;
+  width: 100%;
+  padding: v.$space-3 v.$space-6;
+  border-radius: v.$radius-full;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  @include t.row-title;
+}
+
+.privacyNote {
+  display: inline-flex;
+  align-items: center;
+  gap: v.$space-2;
+  @include t.meta-text;
+  color: var(--text-muted);
+  margin-top: v.$space-2;
+
+  svg {
+    color: var(--accent);
+  }
+}

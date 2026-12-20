@@ -1,0 +1,133 @@
+@use '@/styles/variables' as v;
+@use '@/styles/typography' as t;
+@use '@/styles/mixins' as m;
+
+.wrapper {
+  position: fixed;
+  left: v.$space-2;
+  right: v.$space-2;
+  bottom: calc(v.$nav-height + env(safe-area-inset-bottom) + v.$space-2);
+  z-index: v.$z-mini-player;
+
+  @include m.respond-md {
+    left: v.$space-4;
+    right: v.$space-4;
+    bottom: v.$space-3;
+  }
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  height: v.$mini-player-height;
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+  padding: 0 v.$space-2 0 v.$space-2;
+  border-radius: v.$radius-lg;
+  @include m.glass-surface(true);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-mini-player);
+}
+
+.progressTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--border-subtle);
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 120ms linear;
+}
+
+.mainBtn {
+  @include m.button-reset;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: v.$space-3;
+  text-align: left;
+  height: 100%;
+  padding-left: 2px;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.title {
+  @include t.row-title;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  @include m.truncate;
+}
+
+.artist {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  @include t.meta-text;
+  color: var(--text-secondary);
+  @include m.truncate;
+}
+
+.timerIcon {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.iconBtn,
+.nextBtn {
+  @include m.button-reset;
+  @include m.touch-target(38px);
+  @include m.pressable;
+  border-radius: v.$radius-full;
+  color: var(--text-secondary);
+
+  &:hover {
+    color: var(--text-primary);
+    background: var(--bg-overlay);
+  }
+}
+
+.nextBtn {
+  display: none;
+
+  @include m.respond-md {
+    display: flex;
+  }
+}
+
+.favActive {
+  color: var(--accent);
+}
+
+.playBtn {
+  @include m.button-reset;
+  @include m.touch-target(40px);
+  @include m.pressable;
+  border-radius: v.$radius-full;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.playNudge {
+  margin-left: 2px;
+}

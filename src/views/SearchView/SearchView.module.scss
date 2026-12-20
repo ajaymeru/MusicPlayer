@@ -1,0 +1,142 @@
+@use '@/styles/variables' as v;
+@use '@/styles/typography' as t;
+@use '@/styles/mixins' as m;
+
+.page {
+  max-width: v.$content-max-width;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-5;
+}
+
+.title {
+  margin: 0;
+  @include t.display-title;
+  color: var(--text-primary);
+}
+
+.searchBar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: v.$space-3;
+  padding: 0 v.$space-4;
+  height: 48px;
+  border-radius: v.$radius-full;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+
+  &:focus-within {
+    border-color: var(--accent);
+  }
+}
+
+.searchIcon {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  @include t.body-text;
+  outline: none;
+
+  &::placeholder {
+    color: var(--text-muted);
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.clearBtn {
+  @include m.button-reset;
+  @include m.touch-target(32px);
+  border-radius: v.$radius-full;
+  color: var(--text-secondary);
+
+  &:hover {
+    background: var(--bg-overlay);
+    color: var(--text-primary);
+  }
+}
+
+.hint {
+  @include m.flex-center;
+  flex-direction: column;
+  gap: v.$space-3;
+  padding: v.$space-12 v.$space-4;
+  text-align: center;
+  color: var(--text-muted);
+
+  p {
+    margin: 0;
+    @include t.body-text;
+    max-width: 300px;
+  }
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-6;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-2;
+
+  h2 {
+    margin: 0;
+    @include t.section-heading;
+    color: var(--text-primary);
+  }
+}
+
+.playlistList,
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.plRow {
+  @include m.button-reset;
+  @include m.pressable;
+  display: flex;
+  align-items: center;
+  gap: v.$space-3;
+  padding: v.$space-2;
+  border-radius: v.$radius-md;
+  text-align: left;
+
+  &:hover {
+    background: var(--bg-elevated);
+  }
+}
+
+.plMeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  strong {
+    @include t.row-title;
+    color: var(--text-primary);
+    @include m.truncate;
+  }
+
+  span {
+    @include t.meta-text;
+    color: var(--text-secondary);
+  }
+}

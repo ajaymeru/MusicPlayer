@@ -1,0 +1,58 @@
+@use '@/styles/variables' as v;
+@use '@/styles/typography' as t;
+@use '@/styles/mixins' as m;
+
+.container {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(v.$nav-height + v.$mini-player-height + env(safe-area-inset-bottom) + v.$space-5);
+  z-index: v.$z-toast;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: v.$space-2;
+  width: min(92vw, 400px);
+  pointer-events: none;
+
+  @include m.respond-md {
+    bottom: calc(v.$mini-player-height + v.$space-6);
+  }
+}
+
+.toast {
+  @include m.button-reset;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: v.$space-2;
+  max-width: 100%;
+  padding: v.$space-3 v.$space-4;
+  border-radius: v.$radius-full;
+  @include m.glass-surface(true);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-mini-player);
+  @include t.meta-text;
+  color: var(--text-primary);
+  animation: sv-sheet-in v.$duration-fast v.$ease-standard;
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.success .icon {
+  color: var(--accent);
+}
+
+.error .icon {
+  color: var(--color-danger);
+}
+
+.warning .icon {
+  color: var(--color-warning);
+}
+
+.info .icon {
+  color: var(--color-info);
+}

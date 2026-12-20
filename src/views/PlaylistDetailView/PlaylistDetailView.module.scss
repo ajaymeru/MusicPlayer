@@ -1,0 +1,151 @@
+@use '@/styles/variables' as v;
+@use '@/styles/typography' as t;
+@use '@/styles/mixins' as m;
+
+.page {
+  max-width: v.$content-max-width;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-5;
+}
+
+.backBtn {
+  @include m.button-reset;
+  display: inline-flex;
+  align-items: center;
+  gap: v.$space-2;
+  color: var(--text-secondary);
+  @include t.meta-text;
+  align-self: flex-start;
+
+  &:hover {
+    color: var(--text-primary);
+  }
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: v.$space-4;
+}
+
+.heroMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+
+  h1 {
+    margin: 0;
+    @include t.display-title;
+    font-size: 1.5rem;
+    color: var(--text-primary);
+  }
+}
+
+.desc {
+  margin: 0;
+  @include t.subtitle-text;
+  color: var(--text-secondary);
+}
+
+.stats {
+  @include t.meta-text;
+  @include t.tabular-nums;
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+  flex-wrap: wrap;
+}
+
+.playPill,
+.secondaryPill {
+  @include m.button-reset;
+  @include m.pressable;
+  display: inline-flex;
+  align-items: center;
+  gap: v.$space-2;
+  padding: v.$space-2 v.$space-5;
+  border-radius: v.$radius-full;
+  @include t.meta-text;
+  font-weight: t.$weight-semibold;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.playPill {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.secondaryPill {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.iconBtn {
+  @include m.button-reset;
+  @include m.touch-target(38px);
+  @include m.pressable;
+  border-radius: v.$radius-full;
+  color: var(--text-secondary);
+
+  &:hover {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+  }
+}
+
+.danger:hover {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.emptyBox {
+  @include m.flex-center;
+  flex-direction: column;
+  gap: v.$space-3;
+  padding: v.$space-10 v.$space-4;
+  border-radius: v.$radius-lg;
+  background: var(--bg-elevated);
+  border: 1px dashed var(--border-strong);
+  color: var(--text-secondary);
+
+  p {
+    margin: 0;
+    @include t.body-text;
+  }
+}
+
+.empty {
+  text-align: center;
+  color: var(--text-muted);
+  @include t.body-text;
+  padding: v.$space-8 v.$space-4;
+}
+
+.addTag {
+  @include m.button-reset;
+  @include m.pressable;
+  padding: 6px v.$space-3;
+  border-radius: v.$radius-full;
+  background: var(--accent-soft);
+  color: var(--accent);
+  @include t.meta-text;
+  font-weight: t.$weight-semibold;
+}

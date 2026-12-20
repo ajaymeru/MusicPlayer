@@ -1,0 +1,303 @@
+@use '@/styles/variables' as v;
+@use '@/styles/typography' as t;
+@use '@/styles/mixins' as m;
+
+.page {
+  max-width: v.$content-max-width;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-4;
+}
+
+.headerRow {
+  @include m.flex-between;
+  gap: v.$space-3;
+}
+
+.title {
+  margin: 0;
+  @include t.display-title;
+  color: var(--text-primary);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+}
+
+.smallBtn,
+.smallBtnAccent {
+  @include m.button-reset;
+  @include m.pressable;
+  display: inline-flex;
+  align-items: center;
+  gap: v.$space-1;
+  padding: v.$space-2 v.$space-3;
+  border-radius: v.$radius-full;
+  @include t.meta-text;
+  font-weight: t.$weight-semibold;
+}
+
+.smallBtn {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.smallBtnAccent {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.chips {
+  display: flex;
+  gap: v.$space-2;
+  overflow-x: auto;
+  padding-bottom: v.$space-1;
+  @include m.hide-scrollbar;
+}
+
+.chip {
+  @include m.button-reset;
+  @include m.pressable;
+  flex-shrink: 0;
+  padding: v.$space-2 v.$space-4;
+  border-radius: v.$radius-full;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  @include t.meta-text;
+  color: var(--text-secondary);
+}
+
+.chipActive {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  font-weight: t.$weight-semibold;
+}
+
+.toolbar {
+  @include m.flex-between;
+  gap: v.$space-3;
+  flex-wrap: wrap;
+}
+
+.toolbarBtns,
+.actionBar {
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+}
+
+.playPill,
+.shufflePill {
+  @include m.button-reset;
+  @include m.pressable;
+  display: inline-flex;
+  align-items: center;
+  gap: v.$space-2;
+  padding: v.$space-2 v.$space-4;
+  border-radius: v.$radius-full;
+  @include t.meta-text;
+  font-weight: t.$weight-semibold;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.playPill {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.shufflePill {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.sortWrap {
+  display: flex;
+  align-items: center;
+  gap: v.$space-1;
+}
+
+.sortSelect {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: v.$radius-full;
+  color: var(--text-secondary);
+  padding: 6px v.$space-3;
+  @include t.meta-text;
+  cursor: pointer;
+}
+
+.sortDirBtn {
+  @include m.button-reset;
+  @include m.touch-target(34px);
+  border-radius: v.$radius-full;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.trackList,
+.groupList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: v.$space-4;
+
+  @include m.respond-md {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @include m.respond-lg {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.tile {
+  @include m.button-reset;
+  @include m.pressable;
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-2;
+  text-align: left;
+  min-width: 0;
+
+  strong {
+    @include t.row-title;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    @include m.truncate;
+  }
+
+  span {
+    @include t.meta-text;
+    color: var(--text-secondary);
+    @include m.truncate;
+    margin-top: -4px;
+  }
+}
+
+.newPlaylistTile {
+  @include m.button-reset;
+  @include m.pressable;
+  aspect-ratio: 1 / 1;
+  border-radius: v.$radius-md;
+  background: var(--bg-elevated);
+  border: 1px dashed var(--border-strong);
+  @include m.flex-center;
+  flex-direction: column;
+  gap: v.$space-2;
+  color: var(--accent);
+  @include t.meta-text;
+  font-weight: t.$weight-semibold;
+
+  &:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+}
+
+.groupRow {
+  @include m.button-reset;
+  @include m.pressable;
+  display: flex;
+  align-items: center;
+  gap: v.$space-3;
+  padding: v.$space-2;
+  border-radius: v.$radius-md;
+  text-align: left;
+
+  &:hover {
+    background: var(--bg-elevated);
+  }
+}
+
+.folderIcon {
+  @include m.touch-target(48px);
+  border-radius: v.$radius-sm;
+  background: var(--accent-soft);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.groupRowMeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  strong {
+    @include t.row-title;
+    color: var(--text-primary);
+    @include m.truncate;
+  }
+
+  span {
+    @include t.meta-text;
+    color: var(--text-secondary);
+  }
+}
+
+.backBtn {
+  @include m.button-reset;
+  display: inline-flex;
+  align-items: center;
+  gap: v.$space-2;
+  color: var(--text-secondary);
+  @include t.meta-text;
+  align-self: flex-start;
+
+  &:hover {
+    color: var(--text-primary);
+  }
+}
+
+.groupHero {
+  display: flex;
+  align-items: center;
+  gap: v.$space-4;
+}
+
+.groupHeroMeta {
+  min-width: 0;
+
+  h1 {
+    margin: 0;
+    @include t.display-title;
+    font-size: 1.5rem;
+    color: var(--text-primary);
+  }
+
+  p {
+    margin: 4px 0 0;
+    @include t.subtitle-text;
+    color: var(--text-secondary);
+  }
+}
+
+.empty {
+  @include m.flex-center;
+  flex-direction: column;
+  gap: v.$space-3;
+  padding: v.$space-12 v.$space-4;
+  text-align: center;
+  color: var(--text-muted);
+
+  p {
+    margin: 0;
+    @include t.body-text;
+    max-width: 280px;
+  }
+}

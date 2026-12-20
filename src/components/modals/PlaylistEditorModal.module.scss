@@ -1,0 +1,74 @@
+@use '@/styles/variables' as v;
+@use '@/styles/typography' as t;
+@use '@/styles/mixins' as m;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-4;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-2;
+}
+
+.label {
+  @include t.meta-text;
+  color: var(--text-secondary);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: v.$space-3 v.$space-4;
+  border-radius: v.$radius-md;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  @include t.body-text;
+  resize: none;
+
+  &::placeholder {
+    color: var(--text-muted);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: v.$space-2;
+  margin-top: v.$space-2;
+}
+
+.cancelBtn {
+  @include m.button-reset;
+  @include m.pressable;
+  padding: v.$space-3 v.$space-5;
+  border-radius: v.$radius-full;
+  background: var(--bg-overlay);
+  color: var(--text-primary);
+  @include t.meta-text;
+}
+
+.saveBtn {
+  @include m.button-reset;
+  @include m.pressable;
+  padding: v.$space-3 v.$space-5;
+  border-radius: v.$radius-full;
+  background: var(--accent);
+  color: var(--on-accent);
+  @include t.meta-text;
+  font-weight: t.$weight-semibold;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}

@@ -1,0 +1,84 @@
+@use '@/styles/variables' as v;
+@use '@/styles/mixins' as m;
+
+.cover {
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  @include m.flex-center;
+  background: var(--bg-overlay);
+  border: 1px solid var(--border-subtle);
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fallbackIcon {
+  width: 42%;
+  height: 42%;
+  color: rgba(255, 255, 255, 0.82);
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+}
+
+.collage {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+}
+
+.collageImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.size_xs {
+  width: 36px;
+  height: 36px;
+}
+
+.size_sm {
+  width: 44px;
+  height: 44px;
+}
+
+.size_md {
+  width: 48px;
+  height: 48px;
+}
+
+.size_lg {
+  width: 64px;
+  height: 64px;
+}
+
+.size_hero {
+  width: min(320px, 78vw);
+  height: min(320px, 78vw);
+}
+
+.size_fill {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+.round_sm {
+  border-radius: v.$radius-sm;
+}
+
+.round_md {
+  border-radius: v.$radius-md;
+}
+
+.round_lg {
+  border-radius: v.$radius-lg;
+}
+
+.round_xl {
+  border-radius: v.$radius-xl;
+}

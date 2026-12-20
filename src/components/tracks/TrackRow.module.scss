@@ -1,0 +1,125 @@
+@use '@/styles/variables' as v;
+@use '@/styles/typography' as t;
+@use '@/styles/mixins' as m;
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: v.$space-1;
+  padding: v.$space-2 v.$space-2;
+  border-radius: v.$radius-md;
+  transition: background-color v.$duration-fast v.$ease-swift;
+
+  &:hover {
+    background: var(--bg-elevated);
+  }
+}
+
+.active {
+  background: var(--accent-soft);
+
+  &:hover {
+    background: var(--accent-soft);
+  }
+
+  .title {
+    color: var(--accent);
+  }
+}
+
+.mainBtn {
+  @include m.button-reset;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: v.$space-3;
+  text-align: left;
+  padding: 2px 0;
+
+  &:active {
+    transform: scale(0.99);
+  }
+}
+
+.index {
+  width: 24px;
+  @include m.flex-center;
+  @include t.meta-text;
+  @include t.tabular-nums;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.coverWrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.activeOverlay {
+  position: absolute;
+  inset: 0;
+  border-radius: v.$radius-sm;
+  background: rgba(0, 0, 0, 0.56);
+  @include m.flex-center;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.title {
+  @include t.row-title;
+  color: var(--text-primary);
+  @include m.truncate;
+}
+
+.subtitle {
+  @include t.subtitle-text;
+  color: var(--text-secondary);
+  @include m.truncate;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: v.$space-1;
+  flex-shrink: 0;
+}
+
+.duration {
+  @include t.meta-text;
+  @include t.tabular-nums;
+  color: var(--text-muted);
+  margin-right: v.$space-1;
+  display: none;
+
+  @media (min-width: 420px) {
+    display: inline;
+  }
+}
+
+.iconBtn {
+  @include m.button-reset;
+  @include m.touch-target(36px);
+  @include m.pressable;
+  border-radius: v.$radius-full;
+  color: var(--text-secondary);
+
+  &:hover {
+    color: var(--text-primary);
+    background: var(--bg-overlay);
+  }
+}
+
+.favActive {
+  color: var(--accent);
+
+  &:hover {
+    color: var(--accent);
+  }
+}

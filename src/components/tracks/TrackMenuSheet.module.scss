@@ -1,0 +1,64 @@
+@use '@/styles/variables' as v;
+@use '@/styles/typography' as t;
+@use '@/styles/mixins' as m;
+
+.preview {
+  display: flex;
+  align-items: center;
+  gap: v.$space-3;
+  padding-bottom: v.$space-4;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: v.$space-2;
+}
+
+.previewMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  @include t.row-title;
+  color: var(--text-primary);
+  @include m.truncate;
+}
+
+.sub {
+  @include t.subtitle-text;
+  color: var(--text-secondary);
+  @include m.truncate;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.item {
+  @include m.button-reset;
+  @include m.pressable;
+  display: flex;
+  align-items: center;
+  gap: v.$space-4;
+  padding: v.$space-3 v.$space-2;
+  border-radius: v.$radius-md;
+  @include t.row-title;
+  color: var(--text-primary);
+  text-align: left;
+
+  &:hover {
+    background: var(--bg-overlay);
+  }
+}
+
+.divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: v.$space-2 0;
+}
+
+.danger {
+  color: var(--color-danger);
+}

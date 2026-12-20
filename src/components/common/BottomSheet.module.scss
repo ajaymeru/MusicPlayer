@@ -1,0 +1,115 @@
+@use '@/styles/variables' as v;
+@use '@/styles/typography' as t;
+@use '@/styles/mixins' as m;
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: v.$z-sheet;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  animation: sv-fade-in v.$duration-fast v.$ease-swift;
+
+  @include m.respond-md {
+    align-items: center;
+    justify-content: center;
+    padding: v.$space-6;
+  }
+}
+
+.backdrop {
+  @include m.button-reset;
+  position: absolute;
+  inset: 0;
+  background: var(--bg-scrim);
+  cursor: default;
+}
+
+.sheet {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-height: 82dvh;
+  display: flex;
+  flex-direction: column;
+  @include m.glass-surface(true);
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border-strong);
+  border-radius: v.$radius-2xl v.$radius-2xl 0 0;
+  box-shadow: var(--shadow-sheet);
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: sv-slide-up v.$duration-base v.$ease-standard;
+
+  @include m.respond-md {
+    max-width: 480px;
+    max-height: 80dvh;
+    border-radius: v.$radius-2xl;
+    border: 1px solid var(--border-strong);
+    animation: sv-sheet-in v.$duration-base v.$ease-standard;
+  }
+}
+
+.tall {
+  height: 78dvh;
+
+  @include m.respond-md {
+    height: min(680px, 82dvh);
+  }
+}
+
+.handleWrap {
+  @include m.flex-center;
+  padding: v.$space-2 v.$space-4 v.$space-1;
+  cursor: pointer;
+
+  @include m.respond-md {
+    display: none;
+  }
+}
+
+.handle {
+  width: 40px;
+  height: 4px;
+  border-radius: v.$radius-full;
+  background: var(--border-strong);
+}
+
+.header {
+  @include m.flex-between;
+  padding: v.$space-3 v.$space-4;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.title {
+  margin: 0;
+  @include t.section-heading;
+  color: var(--text-primary);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: v.$space-2;
+}
+
+.closeBtn {
+  @include m.button-reset;
+  @include m.touch-target(36px);
+  @include m.pressable;
+  border-radius: v.$radius-full;
+  color: var(--text-secondary);
+
+  &:hover {
+    background: var(--bg-overlay);
+    color: var(--text-primary);
+  }
+}
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: v.$space-3 v.$space-4 v.$space-5;
+}
