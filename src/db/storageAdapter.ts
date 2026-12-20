@@ -2,8 +2,92 @@ import { db } from './database';
 import type { StorageInfo, Track } from '@/types/music';
 
 const AUDIO_DIR = 'soundvault-audio';
+const LINKED_DIR_KEY = '__linked_music_dir__';
 
 let opfsSupportedCache: boolean | null = null;
+
+// -----------------------------------------------------------------------------
+// File System Access API Handle Helpers (Live Zero-Copy Music Access)
+// -----------------------------------------------------------------------------
+export interface DirectoryPickerWindow extends Window {
+  showDirectoryPicker?: (options?: {
+    id?: string;
+    mode?: 'read' | 'readwrite';
+    startIn?: 'music' | 'downloads' | 'documents' | 'desktop';
+  }) => Promise<FileSystemDirectoryHandle>;
+}
+
+export interface PermissionableHandle {
+  queryPermission?: (desc?: { mode?: 'read' | 'readwrite' }) => Promise<PermissionState>;
+  requestPermission?: (desc?: { mode?: 'read' | 'readwrite' }) => Promise<PermissionState>;
+}
+
+export function supportsDirectoryPicker(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof (window as DirectoryPickerWindow).showDirectoryPicker === 'function'
+  );
+}
+
+export async function saveDirectoryHandle(handle: FileSystemDirectoryHandle): Promise<void> {
+  await db.fileHandles.put({ key: LINKED_DIR_KEY, handle });
+}
+
+export async function getDirectoryHandle(): Promise<FileSystemDirectoryHandle | null> {
+  try {
+    const entry = await db.fileHandles.get(LINKED_DIR_KEY);
+    return (entry?.handle as FileSystemDirectoryHandle) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteDirectoryHandle(): Promise<void> {
+  try {
+    await db.fileHandles.delete(LINKED_DIR_KEY);
+  } catch {
+    // Ignore
+  }
+}
+
+export async function saveTrackFileHandle(key: string, handle: FileSystemFileHandle): Promise<void> {
+  await db.fileHandles.put({ key: `trk_${key}`, handle });
+}
+
+export async function getTrackFileHandle(key: string): Promise<FileSystemFileHandle | null> {
+  try {
+    const entry = await db.fileHandles.get(`trk_${key}`);
+    return (entry?.handle as FileSystemFileHandle) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function queryHandleReadPermission(
+  handle: FileSystemFileHandle | FileSystemDirectoryHandle
+): Promise<'granted' | 'prompt' | 'denied'> {
+  const perm = handle as PermissionableHandle;
+  if (typeof perm.queryPermission !== 'function') return 'granted';
+  try {
+    const res = await perm.queryPermission({ mode: 'read' });
+    return res === 'granted' || res === 'denied' ? res : 'prompt';
+  } catch {
+    return 'prompt';
+  }
+}
+
+export async function requestHandleReadPermission(
+  handle: FileSystemFileHandle | FileSystemDirectoryHandle
+): Promise<'granted' | 'prompt' | 'denied'> {
+  const perm = handle as PermissionableHandle;
+  if (typeof perm.requestPermission !== 'function') return 'granted';
+  try {
+    const res = await perm.requestPermission({ mode: 'read' });
+    return res === 'granted' || res === 'denied' ? res : 'prompt';
+  } catch {
+    return 'denied';
+  }
+}
 
 async function getOpfsDir(): Promise<FileSystemDirectoryHandle | null> {
   if (opfsSupportedCache === false) return null;
@@ -80,6 +164,11 @@ export async function deleteAudioFile(key: string): Promise<void> {
   } catch {
     // Ignore if absent
   }
+  try {
+    await db.fileHandles.delete(`trk_${key}`);
+  } catch {
+    // Ignore if absent
+  }
 }
 
 export async function clearAllAudioFiles(): Promise<void> {
@@ -93,6 +182,7 @@ export async function clearAllAudioFiles(): Promise<void> {
     }
   }
   await db.audioBlobs.clear();
+  await db.fileHandles.clear();
 }
 
 export async function requestPersistentStorage(): Promise<boolean> {
@@ -144,6 +234,27 @@ export interface ResolvedPlaybackSource {
 export async function resolveTrackPlaybackSource(track: Track): Promise<ResolvedPlaybackSource> {
   if (track.source === 'online' && track.remoteUrl) {
     return { url: track.remoteUrl, revoke: () => undefined };
+  }
+
+  // Live zero-copy FileSystemFileHandle playback
+  if (track.storageType === 'handle') {
+    const fileHandle = await getTrackFileHandle(track.storageKey);
+    if (!fileHandle) {
+      throw new Error(`Permission link missing for "${track.title}". Please rescan your music folder.`);
+    }
+    let state = await queryHandleReadPermission(fileHandle);
+    if (state !== 'granted') {
+      state = await requestHandleReadPermission(fileHandle);
+    }
+    if (state !== 'granted') {
+      throw new Error('File access permission is required. Tap Reconnect to allow access.');
+    }
+    const file = await fileHandle.getFile();
+    const objectUrl = URL.createObjectURL(file);
+    return {
+      url: objectUrl,
+      revoke: () => URL.revokeObjectURL(objectUrl),
+    };
   }
 
   const blob = await readAudioFile(track.storageKey);

@@ -211,6 +211,41 @@
   background: var(--accent-soft);
 }
 
+.reconnectBanner {
+  @include m.flex-between;
+  gap: v.$space-3;
+  padding: v.$space-2 v.$space-4;
+  background: var(--color-warning-soft);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.reconnectMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: v.$space-2;
+  @include t.meta-text;
+  color: var(--text-primary);
+
+  svg {
+    color: var(--color-warning);
+    flex-shrink: 0;
+  }
+}
+
+.reconnectBtn {
+  @include m.button-reset;
+  @include m.pressable;
+  padding: 6px v.$space-3;
+  border-radius: v.$radius-full;
+  background: var(--accent);
+  color: var(--on-accent);
+  @include t.meta-text;
+  font-weight: t.$weight-semibold;
+  flex-shrink: 0;
+}
+
 .importBanner {
   display: flex;
   align-items: center;

@@ -11,6 +11,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   defaultFadeOutSeconds: 15,
   ignoreShortClipsUnderSeconds: 0,
   rememberPlaybackSpeed: false,
+  hasCompletedPermissionOnboarding: false,
   activeMode: 'local',
   schemaVersion: 1,
 };
@@ -42,6 +43,7 @@ interface SettingsStore extends AppSettings {
   setDefaultFadeOutSeconds: (seconds: number) => void;
   setIgnoreShortClipsUnderSeconds: (seconds: number) => void;
   setRememberPlaybackSpeed: (enabled: boolean) => void;
+  setHasCompletedPermissionOnboarding: (done: boolean) => void;
   setActiveMode: (mode: TrackSource) => void;
 }
 
@@ -54,6 +56,7 @@ export const useSettingsStore = create<SettingsStore>((set, get) => {
       defaultFadeOutSeconds,
       ignoreShortClipsUnderSeconds,
       rememberPlaybackSpeed,
+      hasCompletedPermissionOnboarding,
       activeMode,
       schemaVersion,
     } = get();
@@ -64,6 +67,7 @@ export const useSettingsStore = create<SettingsStore>((set, get) => {
       defaultFadeOutSeconds,
       ignoreShortClipsUnderSeconds,
       rememberPlaybackSpeed,
+      hasCompletedPermissionOnboarding,
       activeMode,
       schemaVersion,
     });
@@ -118,6 +122,11 @@ export const useSettingsStore = create<SettingsStore>((set, get) => {
 
     setRememberPlaybackSpeed: (rememberPlaybackSpeed) => {
       set({ rememberPlaybackSpeed });
+      persist();
+    },
+
+    setHasCompletedPermissionOnboarding: (hasCompletedPermissionOnboarding) => {
+      set({ hasCompletedPermissionOnboarding });
       persist();
     },
 

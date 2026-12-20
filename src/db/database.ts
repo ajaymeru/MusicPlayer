@@ -7,6 +7,11 @@ export interface StoredAudioBlob {
   mimeType: string;
 }
 
+export interface StoredHandleEntry {
+  key: string;
+  handle: FileSystemFileHandle | FileSystemDirectoryHandle;
+}
+
 export interface KeyValueEntry {
   key: string;
   value: unknown;
@@ -16,6 +21,7 @@ class SoundVaultDB extends Dexie {
   tracks!: Table<Track, string>;
   audioBlobs!: Table<StoredAudioBlob, string>;
   playlists!: Table<Playlist, string>;
+  fileHandles!: Table<StoredHandleEntry, string>;
   kv!: Table<KeyValueEntry, string>;
 
   constructor() {
@@ -24,6 +30,13 @@ class SoundVaultDB extends Dexie {
       tracks: 'id, source, title, artist, album, folderPath, addedAt, lastPlayedAt, playCount, isFavorite, fingerprint',
       audioBlobs: 'key',
       playlists: 'id, name, updatedAt',
+      kv: 'key',
+    });
+    this.version(2).stores({
+      tracks: 'id, source, title, artist, album, folderPath, addedAt, lastPlayedAt, playCount, isFavorite, fingerprint',
+      audioBlobs: 'key',
+      playlists: 'id, name, updatedAt',
+      fileHandles: 'key',
       kv: 'key',
     });
   }

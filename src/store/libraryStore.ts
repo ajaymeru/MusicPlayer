@@ -1,14 +1,75 @@
 import { create } from 'zustand';
-import { db } from '@/db/database';
+import { db, getKV, setKV } from '@/db/database';
 import {
   clearAllAudioFiles,
   deleteAudioFile,
+  deleteDirectoryHandle,
+  getDirectoryHandle,
+  queryHandleReadPermission,
+  requestHandleReadPermission,
   requestPersistentStorage,
   saveAudioFile,
+  saveDirectoryHandle,
+  saveTrackFileHandle,
+  supportsDirectoryPicker,
+  type DirectoryPickerWindow,
 } from '@/db/storageAdapter';
 import { isSupportedAudioFile, parseAudioMetadata } from '@/services/metadataParser';
-import type { ImportProgress, ImportResult, Playlist, Track } from '@/types/music';
+import type {
+  ImportProgress,
+  ImportResult,
+  LinkedFolderInfo,
+  PermissionState,
+  Playlist,
+  Track,
+} from '@/types/music';
 import { computeFileFingerprint, generateId, sanitizeFolderPath } from '@/utils/format';
+import { useSettingsStore } from './settingsStore';
+
+const LINKED_META_KEY = 'linked_folder_meta';
+
+interface DiscoveredFile {
+  handle: FileSystemFileHandle;
+  file: File;
+  folderPath: string;
+}
+
+type IterableDirectoryHandle = FileSystemDirectoryHandle & {
+  values?: () => AsyncIterable<FileSystemHandle>;
+};
+
+async function scanDirectoryRecursively(
+  dirHandle: FileSystemDirectoryHandle,
+  parentPath: string,
+  out: DiscoveredFile[]
+): Promise<void> {
+  const iter = (dirHandle as IterableDirectoryHandle).values?.();
+  if (!iter) return;
+
+  for await (const entry of iter) {
+    // Skip hidden/system folders like .thumbnails or .trashed on Android
+    if (entry.name.startsWith('.')) continue;
+
+    if (entry.kind === 'directory') {
+      const nextPath = parentPath ? `${parentPath} / ${entry.name}` : entry.name;
+      await scanDirectoryRecursively(entry as FileSystemDirectoryHandle, nextPath, out);
+    } else if (entry.kind === 'file') {
+      try {
+        const fileHandle = entry as FileSystemFileHandle;
+        const file = await fileHandle.getFile();
+        if (isSupportedAudioFile(file)) {
+          out.push({
+            handle: fileHandle,
+            file,
+            folderPath: parentPath || dirHandle.name || 'Music',
+          });
+        }
+      } catch {
+        // Skip unreadable entries gracefully
+      }
+    }
+  }
+}
 
 interface LibraryStore {
   tracks: Track[];
@@ -16,8 +77,15 @@ interface LibraryStore {
   hydrated: boolean;
   isImporting: boolean;
   importProgress: ImportProgress | null;
+  permissionState: PermissionState;
+  linkedFolder: LinkedFolderInfo | null;
 
   hydrate: () => Promise<void>;
+  grantFolderPermission: () => Promise<{ status: 'granted' | 'cancelled' | 'unsupported' | 'denied'; result?: ImportResult }>;
+  reconnectFolderPermission: () => Promise<'granted' | 'denied'>;
+  rescanLinkedFolder: (quiet?: boolean) => Promise<ImportResult | null>;
+  disconnectLinkedFolder: () => Promise<void>;
+
   importFiles: (files: FileList | File[]) => Promise<ImportResult>;
   deleteTrack: (trackId: string) => Promise<void>;
   toggleFavorite: (trackId: string) => Promise<void>;
@@ -41,13 +109,268 @@ export const useLibraryStore = create<LibraryStore>((set, get) => ({
   hydrated: false,
   isImporting: false,
   importProgress: null,
+  permissionState: 'unknown',
+  linkedFolder: null,
 
   hydrate: async () => {
-    const [tracks, playlists] = await Promise.all([
+    const [tracks, playlists, dirHandle, linkedMeta] = await Promise.all([
       db.tracks.orderBy('addedAt').reverse().toArray(),
       db.playlists.orderBy('updatedAt').reverse().toArray(),
+      getDirectoryHandle(),
+      getKV<LinkedFolderInfo | null>(LINKED_META_KEY, null),
     ]);
-    set({ tracks, playlists, hydrated: true });
+
+    const onboardingDone = useSettingsStore.getState().hasCompletedPermissionOnboarding;
+    let permissionState: PermissionState = 'not_granted';
+
+    if (dirHandle) {
+      const perm = await queryHandleReadPermission(dirHandle);
+      permissionState = perm === 'granted' ? 'granted' : 'prompt';
+    } else if (tracks.length > 0 || onboardingDone) {
+      permissionState = 'fallback_ready';
+    }
+
+    set({
+      tracks,
+      playlists,
+      hydrated: true,
+      permissionState,
+      linkedFolder: linkedMeta,
+    });
+
+    // Silently sync newly added/deleted songs when permission is already granted
+    if (dirHandle && permissionState === 'granted') {
+      void get().rescanLinkedFolder(true);
+    }
+  },
+
+  grantFolderPermission: async () => {
+    if (!supportsDirectoryPicker()) {
+      return { status: 'unsupported' };
+    }
+
+    const picker = (window as DirectoryPickerWindow).showDirectoryPicker;
+    if (!picker) return { status: 'unsupported' };
+
+    try {
+      const dirHandle = await picker({
+        id: 'soundvault-music-library',
+        mode: 'read',
+        startIn: 'music',
+      });
+
+      const perm = await requestHandleReadPermission(dirHandle);
+      if (perm !== 'granted') {
+        return { status: 'denied' };
+      }
+
+      await saveDirectoryHandle(dirHandle);
+      useSettingsStore.getState().setHasCompletedPermissionOnboarding(true);
+      set({
+        permissionState: 'granted',
+        linkedFolder: {
+          name: dirHandle.name,
+          lastSyncedAt: Date.now(),
+          trackCount: 0,
+        },
+      });
+
+      const result = await get().rescanLinkedFolder(false);
+      return { status: 'granted', result: result ?? undefined };
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return { status: 'cancelled' };
+      }
+      return { status: 'unsupported' };
+    }
+  },
+
+  reconnectFolderPermission: async () => {
+    const dirHandle = await getDirectoryHandle();
+    if (!dirHandle) {
+      set({ permissionState: 'not_granted' });
+      return 'denied';
+    }
+
+    const perm = await requestHandleReadPermission(dirHandle);
+    if (perm === 'granted') {
+      set({ permissionState: 'granted' });
+      void get().rescanLinkedFolder(false);
+      return 'granted';
+    }
+    return 'denied';
+  },
+
+  rescanLinkedFolder: async (quiet = false) => {
+    const dirHandle = await getDirectoryHandle();
+    if (!dirHandle) return null;
+
+    const perm = await queryHandleReadPermission(dirHandle);
+    if (perm !== 'granted') {
+      set({ permissionState: 'prompt' });
+      return null;
+    }
+
+    set({
+      isImporting: true,
+      importProgress: quiet
+        ? null
+        : { current: 0, total: 0, fileName: `Scanning "${dirHandle.name}"...` },
+    });
+
+    const result: ImportResult = {
+      added: 0,
+      removed: 0,
+      skippedDuplicates: 0,
+      failed: 0,
+      failedNames: [],
+    };
+
+    try {
+      const discovered: DiscoveredFile[] = [];
+      await scanDirectoryRecursively(dirHandle, dirHandle.name, discovered);
+
+      const currentTracks = get().tracks;
+      const byFingerprint = new Map(currentTracks.map((t) => [t.fingerprint, t]));
+      const seenFingerprints = new Set<string>();
+      const newlyAdded: Track[] = [];
+
+      for (let i = 0; i < discovered.length; i++) {
+        const { handle, file, folderPath } = discovered[i];
+        const fingerprint = computeFileFingerprint(file);
+        seenFingerprints.add(fingerprint);
+
+        set({
+          importProgress: {
+            current: i + 1,
+            total: discovered.length,
+            fileName: file.name,
+          },
+        });
+
+        const existing = byFingerprint.get(fingerprint);
+        if (existing) {
+          // Refresh handle reference if needed so playback stays valid
+          if (existing.storageType === 'handle') {
+            await saveTrackFileHandle(existing.storageKey, handle);
+          }
+          result.skippedDuplicates++;
+          continue;
+        }
+
+        try {
+          const meta = await parseAudioMetadata(file);
+          const trackId = generateId('trk');
+          await saveTrackFileHandle(trackId, handle);
+
+          const track: Track = {
+            id: trackId,
+            source: 'local',
+            title: meta.title,
+            artist: meta.artist,
+            album: meta.album,
+            albumArtist: meta.albumArtist,
+            genre: meta.genre,
+            year: meta.year,
+            trackNumber: meta.trackNumber,
+            duration: meta.duration,
+            folderPath,
+            fileName: file.name,
+            mimeType: file.type || 'audio/mpeg',
+            sizeBytes: file.size,
+            storageKey: trackId,
+            storageType: 'handle',
+            coverDataUrl: meta.coverDataUrl,
+            coverDominantColor: meta.coverDominantColor,
+            isFavorite: false,
+            playCount: 0,
+            addedAt: Date.now(),
+            fingerprint,
+          };
+
+          await db.tracks.put(track);
+          newlyAdded.push(track);
+          result.added++;
+        } catch {
+          result.failed++;
+          result.failedNames.push(file.name);
+        }
+      }
+
+      // Prune handle-backed tracks whose files were deleted from the device folder
+      const removedIds: string[] = [];
+      for (const existing of currentTracks) {
+        if (existing.storageType === 'handle' && !seenFingerprints.has(existing.fingerprint)) {
+          await deleteAudioFile(existing.storageKey);
+          await db.tracks.delete(existing.id);
+          removedIds.push(existing.id);
+        }
+      }
+      result.removed = removedIds.length;
+
+      const removedSet = new Set(removedIds);
+      const nextTracks = [
+        ...newlyAdded.reverse(),
+        ...currentTracks.filter((t) => !removedSet.has(t.id)),
+      ];
+
+      const linkedInfo: LinkedFolderInfo = {
+        name: dirHandle.name,
+        lastSyncedAt: Date.now(),
+        trackCount: discovered.length,
+      };
+      await setKV(LINKED_META_KEY, linkedInfo);
+
+      set({
+        tracks: nextTracks,
+        linkedFolder: linkedInfo,
+        permissionState: 'granted',
+      });
+
+      if (newlyAdded.length > 0) {
+        void requestPersistentStorage();
+      }
+    } finally {
+      set({ isImporting: false, importProgress: null });
+    }
+
+    return result;
+  },
+
+  disconnectLinkedFolder: async () => {
+    await deleteDirectoryHandle();
+    await setKV(LINKED_META_KEY, null);
+
+    const remaining: Track[] = [];
+    const removedIds = new Set<string>();
+    for (const t of get().tracks) {
+      if (t.storageType === 'handle') {
+        await deleteAudioFile(t.storageKey);
+        await db.tracks.delete(t.id);
+        removedIds.add(t.id);
+      } else {
+        remaining.push(t);
+      }
+    }
+
+    const updatedPlaylists: Playlist[] = [];
+    for (const pl of get().playlists) {
+      const nextIds = pl.trackIds.filter((id) => !removedIds.has(id));
+      if (nextIds.length !== pl.trackIds.length) {
+        const next = { ...pl, trackIds: nextIds, updatedAt: Date.now() };
+        await db.playlists.put(next);
+        updatedPlaylists.push(next);
+      } else {
+        updatedPlaylists.push(pl);
+      }
+    }
+
+    set({
+      tracks: remaining,
+      playlists: updatedPlaylists,
+      linkedFolder: null,
+      permissionState: remaining.length > 0 ? 'fallback_ready' : 'not_granted',
+    });
   },
 
   importFiles: async (fileList) => {
@@ -87,7 +410,7 @@ export const useLibraryStore = create<LibraryStore>((set, get) => ({
         const meta = await parseAudioMetadata(file);
         const trackId = generateId('trk');
         const storageKey = trackId;
-        await saveAudioFile(storageKey, file);
+        const storageType = await saveAudioFile(storageKey, file);
 
         const relPath = (file as File & { webkitRelativePath?: string }).webkitRelativePath ?? '';
         const track: Track = {
@@ -106,6 +429,7 @@ export const useLibraryStore = create<LibraryStore>((set, get) => ({
           mimeType: file.type || 'audio/mpeg',
           sizeBytes: file.size,
           storageKey,
+          storageType,
           coverDataUrl: meta.coverDataUrl,
           coverDominantColor: meta.coverDominantColor,
           isFavorite: false,
@@ -125,8 +449,11 @@ export const useLibraryStore = create<LibraryStore>((set, get) => ({
     }
 
     if (newlyAdded.length > 0) {
-      set((s) => ({ tracks: [...newlyAdded.reverse(), ...s.tracks] }));
-      // Ask browser not to evict local audio storage
+      useSettingsStore.getState().setHasCompletedPermissionOnboarding(true);
+      set((s) => ({
+        tracks: [...newlyAdded.reverse(), ...s.tracks],
+        permissionState: s.permissionState === 'not_granted' ? 'fallback_ready' : s.permissionState,
+      }));
       void requestPersistentStorage();
     }
 
@@ -141,7 +468,6 @@ export const useLibraryStore = create<LibraryStore>((set, get) => ({
     await deleteAudioFile(track.storageKey);
     await db.tracks.delete(trackId);
 
-    // Strip deleted track from every playlist
     const updatedPlaylists: Playlist[] = [];
     for (const pl of get().playlists) {
       if (pl.trackIds.includes(trackId)) {
@@ -280,6 +606,8 @@ export const useLibraryStore = create<LibraryStore>((set, get) => ({
     await clearAllAudioFiles();
     await db.tracks.clear();
     await db.playlists.clear();
-    set({ tracks: [], playlists: [] });
+    await setKV(LINKED_META_KEY, null);
+    useSettingsStore.getState().setHasCompletedPermissionOnboarding(false);
+    set({ tracks: [], playlists: [], linkedFolder: null, permissionState: 'not_granted' });
   },
 }));

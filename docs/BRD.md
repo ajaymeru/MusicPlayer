@@ -71,13 +71,26 @@ Modern mobile music apps either lock basic features (skipping, queues, ad-free l
 - **P1 (Should Have):** High-value polish completing the core experience.
 - **P2 (Nice to Have):** Enhancements for subsequent Mode 1 iterations.
 
+### 4.0 Device Music Permission & First-Launch Flow
+
+> **Core Behavior:** Just like a native phone music player (e.g., Musicolet / Spotify Local Files), on first open SoundVault presents a dedicated **Allow Access to Music Files** permission screen before entering the empty library. Once granted, it scans the chosen music folder automatically and remembers access across sessions.
+
+| ID | Requirement | Description | Priority |
+| :--- | :--- | :--- | :---: |
+| `FR-001` | **First-Launch Permission Gate** | When no music permission/folder has been granted and the library is empty, show a focused full-screen permission prompt explaining why audio file access is needed (100% local, zero uploads, zero ads) with primary CTA **Allow Access to Music Files** and secondary options (**Choose Songs Manually** / **Skip for Now**). | P0 |
+| `FR-002` | **Live Folder Permission & Handle Persistence** | On browsers supporting the **File System Access API** (`showDirectoryPicker`), persist the granted `FileSystemDirectoryHandle` (and per-track `FileSystemFileHandle`s) in IndexedDB so audio streams **directly from device storage** without duplicating large files inside browser storage. | P0 |
+| `FR-003` | **Auto-Rescan & Sync** | When permission is `'granted'`, automatically scan the connected folder (recursively across subfolders) on open to index new audio files and prune removed ones; expose a manual **Rescan Folder** button in Settings and Library. | P0 |
+| `FR-004` | **One-Tap Re-Permission Prompt** | If the browser resets folder read permission across restarts (`queryPermission` returns `'prompt'`), show a clean one-tap **Reconnect / Re-Allow Access** banner or prompt calling `requestPermission({ mode: 'read' })` without making the user re-pick the folder. | P0 |
+| `FR-005` | **Cross-Platform Fallback (iOS Safari / Mobile)** | On mobile browsers without `showDirectoryPicker`, the same permission button seamlessly opens the native folder/file picker (`webkitdirectory` / `accept="audio/*"`), persists files in OPFS/IndexedDB with `navigator.storage.persist()`, and marks onboarding complete so the user isn't re-prompted on every open. | P0 |
+| `FR-006` | **Revoke / Change Music Folder** | Users can switch to a different music folder or revoke/disconnect the linked folder from Settings at any time. | P1 |
+
 ### 4.1 Local Music Import & Library Management
 
 | ID | Requirement | Description | Priority |
 | :--- | :--- | :--- | :---: |
 | `FR-101` | **Multi-File Audio Import** | Users can select one or multiple local audio files via native file picker (`accept="audio/*"`). | P0 |
 | `FR-102` | **Folder Import** | Users can import entire folders (`webkitdirectory` / File System Access API where supported) while preserving original folder path metadata for Folder View. | P0 |
-| `FR-103` | **Offline Persistence** | Imported audio files and extracted metadata are stored locally on device using OPFS (Origin Private File System) with IndexedDB fallback so songs persist across restarts without re-importing. | P0 |
+| `FR-103` | **Offline Persistence (Handle + OPFS Fallback)** | Tracks granted via `showDirectoryPicker` persist as live `FileSystemFileHandle` references in IndexedDB (zero file duplication). Manually imported files persist inside OPFS (Origin Private File System) with IndexedDB Blob fallback so songs remain available across restarts. | P0 |
 | `FR-104` | **Metadata & Artwork Extraction** | Automatically parse ID3 / MP4 / Vorbis tags (Title, Artist, Album, Year, Track #, Genre, Duration) and embedded cover art; fall back to cleaned filename and generated gradient cover if tags are missing. | P0 |
 | `FR-105` | **Supported Formats** | Support standard browser-playable formats: `.mp3`, `.m4a`, `.aac`, `.wav`, `.ogg`, `.opus`, and `.flac` (subject to device OS decoder support). Gracefully report unsupported/corrupt files. | P0 |
 | `FR-106` | **Duplicate Detection** | Detect likely duplicate imports (file name + size + duration or content hash) and skip or prompt the user. | P1 |
@@ -182,7 +195,7 @@ Core user requirement — designed for effortless bedtime use:
 
 | Constraint | Android (Chrome / Edge) | iOS (Safari / Home Screen PWA) | Mitigation Strategy |
 | :--- | :--- | :--- | :--- |
-| **Scanning Device Music Folders Automatically** | Not allowed silently by web sandbox; `showDirectoryPicker` limited on mobile | Not supported | Provide effortless one-tap multi-file & folder import and store copies in **OPFS / IndexedDB**. |
+| **Scanning Device Music Folders Automatically** | Silent whole-phone scanning is blocked by web sandboxes; `showDirectoryPicker` works on Chromium where enabled, otherwise `<input webkitdirectory>` | `showDirectoryPicker` not supported | Use a **two-tier Permission Gate**: live persisted `FileSystemDirectoryHandle` (auto-sync + one-tap re-permission) where supported, seamless OPFS/IndexedDB persistence fallback on iOS/unsupported browsers. *(Future native Android/iOS builds can wrap this exact Vite app with Capacitor for OS-level `READ_MEDIA_AUDIO` access.)* |
 | **Storage Eviction / Quota** | Generous quota (often % of free disk) | Historically stricter if unused | Call `navigator.storage.persist()` after user imports music; display Storage Meter in Settings. |
 | **Background / Screen-Off Playback** | Reliable with `<audio>` + Media Session | Reliable with `<audio>` when installed; Web Audio API can be suspended | Use a single persistent **`HTMLAudioElement`** for playback (avoid pure Web Audio graph as primary player) so OS keeps audio alive on lock screen. |
 | **Volume Fade-Out (iOS)** | `audio.volume` adjustable smoothly | `audio.volume` is **read-only** on iOS Safari (hardware-controlled) | Detect writability; on iOS, use Web Audio `GainNode` only when active/foreground or fall back gracefully to clean end-of-timer pause. |

@@ -6,7 +6,11 @@ See the full requirements and design system in [docs/BRD.md](docs/BRD.md).
 
 ## Features (Mode 1 — Local Offline)
 - **Zero ads, zero trackers, 100% client-side** — audio files never leave your device.
-- **Local Music Import & Persistence** — import individual files or entire folders (MP3, M4A, AAC, FLAC, WAV, OGG, OPUS), stored locally in OPFS with IndexedDB fallback.
+- **First-Launch Permission Gate & Live Folder Sync** — asks for permission to access your music folder on first open:
+  - On Chromium browsers supporting the **File System Access API** (`showDirectoryPicker`), saves your folder handle in IndexedDB, **streams directly from disk without duplicating files**, auto-rescans subfolders when permission is granted, and offers a one-tap **Reconnect / Allow** prompt if the browser expires permission across restarts.
+  - On iOS Safari / browsers without `showDirectoryPicker`, gracefully falls back to folder/multi-file selection persisted inside **OPFS / IndexedDB**.
+  - *(Note: Web browsers don't allow silent whole-phone scanning like native APKs. If OS-level `READ_MEDIA_AUDIO` access is needed later, this exact Vite app can be wrapped with Capacitor.)*
+- **Local Music Import & Persistence** — supports MP3, M4A, AAC, FLAC, WAV, OGG, and OPUS.
 - **Automatic Metadata & Cover Art** — extracts tags, duration, resized album art, and dynamic ambient glow color via `music-metadata`.
 - **Full Library Views & Search** — browse by Songs, Playlists, Albums, Artists, Folders, and Favorites; instant offline search and sorting.
 - **Playback Engine & OS Controls** — single persistent `<audio>` engine with Media Session lock-screen/Bluetooth controls, shuffle, repeat (Off / All / One), playback speed (0.5x–2x), and session resume.

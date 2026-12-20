@@ -3,6 +3,7 @@ import { ToastContainer } from '@/components/common/ToastContainer';
 import { AppShell } from '@/components/layout/AppShell';
 import { PlaylistEditorModal } from '@/components/modals/PlaylistEditorModal';
 import { TrackInfoModal } from '@/components/modals/TrackInfoModal';
+import { PermissionGate } from '@/components/onboarding/PermissionGate';
 import { MiniPlayer } from '@/components/player/MiniPlayer';
 import { NowPlaying } from '@/components/player/NowPlaying';
 import { QueueSheet } from '@/components/player/QueueSheet';
@@ -22,6 +23,7 @@ import { SettingsView } from '@/views/SettingsView/SettingsView';
 
 export function App() {
   const activeTab = useUIStore((s) => s.activeTab);
+  const permissionState = useLibraryStore((s) => s.permissionState);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -43,6 +45,15 @@ export function App() {
 
   if (!ready) {
     return null;
+  }
+
+  if (permissionState === 'not_granted') {
+    return (
+      <>
+        <PermissionGate />
+        <ToastContainer />
+      </>
+    );
   }
 
   return (

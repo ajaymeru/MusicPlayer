@@ -2,15 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Check,
   Download,
+  FolderOpen,
   HardDrive,
   Monitor,
   Moon,
+  RefreshCw,
   ShieldCheck,
   Sun,
   Trash2,
+  Unlink,
   Upload,
 } from 'lucide-react';
-import { getStorageInfo } from '@/db/storageAdapter';
+import { getStorageInfo, supportsDirectoryPicker } from '@/db/storageAdapter';
 import { exportPlaylistsAsJson, parsePlaylistBackup } from '@/services/backupService';
 import { useLibraryStore } from '@/store/libraryStore';
 import { usePlayerStore } from '@/store/playerStore';
@@ -51,10 +54,56 @@ export function SettingsView() {
 
   const tracks = useLibraryStore((s) => s.tracks);
   const playlists = useLibraryStore((s) => s.playlists);
+  const linkedFolder = useLibraryStore((s) => s.linkedFolder);
+  const permissionState = useLibraryStore((s) => s.permissionState);
+  const isImporting = useLibraryStore((s) => s.isImporting);
+  const grantFolderPermission = useLibraryStore((s) => s.grantFolderPermission);
+  const reconnectFolderPermission = useLibraryStore((s) => s.reconnectFolderPermission);
+  const rescanLinkedFolder = useLibraryStore((s) => s.rescanLinkedFolder);
+  const disconnectLinkedFolder = useLibraryStore((s) => s.disconnectLinkedFolder);
   const importPlaylistsBatch = useLibraryStore((s) => s.importPlaylistsBatch);
   const clearLibrary = useLibraryStore((s) => s.clearLibrary);
   const stopAndClear = usePlayerStore((s) => s.stopAndClear);
   const showToast = useUIStore((s) => s.showToast);
+
+  const hasLiveFolderApi = supportsDirectoryPicker();
+
+  const handleLinkFolder = async () => {
+    const res = await grantFolderPermission();
+    if (res.status === 'granted') {
+      showToast(
+        `Synced "${res.result ? res.result.added + ' new song(s)' : 'music folder'}"`,
+        'success'
+      );
+    } else if (res.status === 'unsupported') {
+      showToast('Folder live-linking is not supported in this browser. Use Import instead.', 'info');
+    } else if (res.status === 'denied') {
+      showToast('Permission denied', 'warning');
+    }
+  };
+
+  const handleRescan = async () => {
+    if (permissionState === 'prompt') {
+      const p = await reconnectFolderPermission();
+      if (p !== 'granted') return;
+      showToast('Folder reconnected & syncing', 'success');
+      return;
+    }
+    const res = await rescanLinkedFolder(false);
+    if (res) {
+      const removedPart = res.removed ? `, ${res.removed} removed` : '';
+      showToast(`Synced: ${res.added} added${removedPart}`, 'success');
+    }
+  };
+
+  const handleDisconnect = async () => {
+    if (!window.confirm('Disconnect this music folder? Tracks from this folder will be removed from the app library (your actual files stay safe).')) {
+      return;
+    }
+    stopAndClear();
+    await disconnectLinkedFolder();
+    showToast('Music folder disconnected', 'info');
+  };
 
   const [storage, setStorage] = useState<StorageInfo | null>(null);
   const importRef = useRef<HTMLInputElement | null>(null);
@@ -196,6 +245,77 @@ export function SettingsView() {
             onChange={(e) => setRememberPlaybackSpeed(e.target.checked)}
           />
         </label>
+      </section>
+
+      <section className={styles.card}>
+        <h2>Music Folder Access</h2>
+
+        {linkedFolder ? (
+          <>
+            <div className={styles.storageBox}>
+              <div className={styles.storageHeader}>
+                <span className={styles.storageTitle}>
+                  <FolderOpen size={16} />
+                  <span>{linkedFolder.name}</span>
+                </span>
+                <span className={styles.storageBadge}>
+                  {permissionState === 'granted' ? 'Connected' : 'Needs Permission'}
+                </span>
+              </div>
+              <small className={styles.storageSub}>
+                {linkedFolder.trackCount} songs indexed • Last synced{' '}
+                {new Date(linkedFolder.lastSyncedAt).toLocaleString()}
+              </small>
+            </div>
+
+            <div className={styles.backupActions}>
+              <button
+                type="button"
+                className={styles.actionBtn}
+                onClick={() => void handleRescan()}
+                disabled={isImporting}
+              >
+                <RefreshCw size={16} />
+                <span>{permissionState === 'prompt' ? 'Allow Access' : 'Rescan Folder'}</span>
+              </button>
+              <button
+                type="button"
+                className={styles.actionBtn}
+                onClick={() => void handleLinkFolder()}
+              >
+                <FolderOpen size={16} />
+                <span>Change Folder</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className={styles.dangerBtn}
+              onClick={() => void handleDisconnect()}
+            >
+              <Unlink size={16} />
+              <span>Disconnect Folder</span>
+            </button>
+          </>
+        ) : (
+          <div className={styles.settingBlock}>
+            <small className={styles.storageSub}>
+              {hasLiveFolderApi
+                ? 'Link a Music folder on your device to stream directly without copying files and auto-sync new songs.'
+                : 'This browser uses offline app storage instead of live folder handles. Use the Import button to add folders or songs.'}
+            </small>
+            {hasLiveFolderApi && (
+              <button
+                type="button"
+                className={styles.actionBtn}
+                onClick={() => void handleLinkFolder()}
+              >
+                <FolderOpen size={16} />
+                <span>Grant Music Folder Access</span>
+              </button>
+            )}
+          </div>
+        )}
       </section>
 
       <section className={styles.card}>

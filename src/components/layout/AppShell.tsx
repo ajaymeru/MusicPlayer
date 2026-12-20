@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
 import {
+  FolderKey,
   FolderPlus,
   Home,
   Library,
@@ -34,7 +35,20 @@ export function AppShell({ children, miniPlayer }: AppShellProps) {
   const setOnlineNoticeOpen = useUIStore((s) => s.setOnlineNoticeOpen);
   const isImporting = useLibraryStore((s) => s.isImporting);
   const importProgress = useLibraryStore((s) => s.importProgress);
+  const permissionState = useLibraryStore((s) => s.permissionState);
+  const linkedFolder = useLibraryStore((s) => s.linkedFolder);
+  const reconnectFolderPermission = useLibraryStore((s) => s.reconnectFolderPermission);
+  const showToast = useUIStore((s) => s.showToast);
   const { openFilePicker, openFolderPicker, renderInputs } = useImportMusic();
+
+  const handleReconnect = async () => {
+    const res = await reconnectFolderPermission();
+    if (res === 'granted') {
+      showToast('Music folder reconnected & syncing', 'success');
+    } else {
+      showToast('Permission is still needed to access your songs', 'warning');
+    }
+  };
 
   const isNavActive = (id: AppTab) =>
     activeTab === id || (id === 'library' && activeTab === 'playlist');
@@ -126,6 +140,25 @@ export function AppShell({ children, miniPlayer }: AppShellProps) {
             </button>
           </div>
         </header>
+
+        {permissionState === 'prompt' && (
+          <div className={styles.reconnectBanner} role="alert">
+            <div className={styles.reconnectMeta}>
+              <FolderKey size={18} />
+              <span>
+                Allow access to <strong>{linkedFolder?.name ?? 'your music folder'}</strong> to
+                resume playback &amp; sync.
+              </span>
+            </div>
+            <button
+              type="button"
+              className={styles.reconnectBtn}
+              onClick={() => void handleReconnect()}
+            >
+              Allow Access
+            </button>
+          </div>
+        )}
 
         {isImporting && importProgress && (
           <div className={styles.importBanner} role="status">
