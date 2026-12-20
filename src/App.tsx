@@ -15,6 +15,7 @@ import { usePlayerStore } from '@/store/playerStore';
 import { useQueueStore } from '@/store/queueStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useUIStore } from '@/store/uiStore';
+import { isNativeAndroid } from '@/native/localAudioScanner';
 import { HomeView } from '@/views/HomeView/HomeView';
 import { LibraryView } from '@/views/LibraryView/LibraryView';
 import { PlaylistDetailView } from '@/views/PlaylistDetailView/PlaylistDetailView';
@@ -24,6 +25,8 @@ import { SettingsView } from '@/views/SettingsView/SettingsView';
 export function App() {
   const activeTab = useUIStore((s) => s.activeTab);
   const permissionState = useLibraryStore((s) => s.permissionState);
+  const isImporting = useLibraryStore((s) => s.isImporting);
+  const trackCount = useLibraryStore((s) => s.tracks.length);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -47,7 +50,12 @@ export function App() {
     return null;
   }
 
-  if (permissionState === 'not_granted' || permissionState === 'denied') {
+  // Keep PermissionGate visible while denied/ungranted OR during the very first native scan after tapping Allow
+  if (
+    permissionState === 'not_granted' ||
+    permissionState === 'denied' ||
+    (isNativeAndroid() && isImporting && trackCount === 0)
+  ) {
     return (
       <>
         <PermissionGate />

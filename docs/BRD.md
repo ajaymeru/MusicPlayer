@@ -73,7 +73,9 @@ Modern mobile music apps either lock basic features (skipping, queues, ad-free l
 
 ### 4.0 Device Music Permission & First-Launch Flow
 
-> **Core Behavior:** Just like a native phone music player (e.g., Musicolet / Spotify Local Files), on first open SoundVault presents a dedicated **Allow Access to Music Files** permission screen before entering the empty library. Once granted, it scans the chosen music folder automatically and remembers access across sessions.
+> **Important Distinction (Web URL vs. Installed Android APK):** Opening the app in a **mobile browser** (e.g., `*.vercel.app` in Chrome/Safari) **cannot** trigger Android's native *"Allow access to music and audio?"* OS popup or scan phone folders automatically. That native permission flow runs **exclusively inside the installed Android APK** built with **Capacitor** (`android/` → GitHub Actions `SoundVault-debug-apk` or Android Studio).
+
+> **Core Behavior (Installed Android APK):** Just like Samsung Music / Musicolet / Spotify Local Files, on first open SoundVault immediately triggers Android's native `READ_MEDIA_AUDIO` / `READ_EXTERNAL_STORAGE` popup. Tapping **Allow** loads every song, album, artist, and folder automatically (or shows *"No songs found"* if the device has none). Tapping **Don't allow** shows a minimal permission-needed screen with **Allow** / **Open App Settings**.
 
 | ID | Requirement | Description | Priority |
 | :--- | :--- | :--- | :---: |

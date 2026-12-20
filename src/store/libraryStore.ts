@@ -208,8 +208,12 @@ export const useLibraryStore = create<LibraryStore>((set, get) => ({
       const res = await LocalAudioScanner.requestAudioPermission();
       if (res.granted) {
         useSettingsStore.getState().setHasCompletedPermissionOnboarding(true);
+        const scanResult = await get().scanNativeDeviceAudio(false);
         set({ permissionState: 'granted' });
-        await get().scanNativeDeviceAudio(false);
+        if (scanResult && scanResult.failed > 0 && scanResult.added === 0 && get().tracks.length === 0) {
+          // Allow UI to open even if device scan had issues so user can retry Sync
+          return 'granted';
+        }
         return 'granted';
       }
       set({ permissionState: res.state === 'denied' ? 'denied' : 'not_granted' });
@@ -324,8 +328,9 @@ export const useLibraryStore = create<LibraryStore>((set, get) => ({
         linkedFolder: linkedInfo,
         permissionState: 'granted',
       });
-    } catch {
+    } catch (err) {
       result.failed++;
+      result.failedNames.push(err instanceof Error ? err.message : 'Device scan failed');
     } finally {
       set({ isImporting: false, importProgress: null });
     }

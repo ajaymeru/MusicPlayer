@@ -62,29 +62,35 @@ export function HomeView() {
       return (
         <div className={styles.emptyWrap}>
           <div className={styles.heroBadge}>
-            <Music2 size={42} />
+            {isImporting ? <RefreshCw size={38} /> : <Music2 size={42} />}
           </div>
-          <h1 className={styles.heroTitle}>No songs found</h1>
+          <h1 className={styles.heroTitle}>
+            {isImporting ? 'Loading your music...' : 'No songs found'}
+          </h1>
           <p className={styles.heroSub}>
-            Download or copy MP3, M4A, FLAC, WAV, or OGG files to your phone, and SoundVault will
-            show them here automatically.
+            {isImporting
+              ? 'Scanning all audio folders on your phone.'
+              : 'Download or copy MP3, M4A, FLAC, WAV, or OGG files to your phone, and SoundVault will show them here automatically.'}
           </p>
-          <div className={styles.heroActions}>
-            <button
-              type="button"
-              className={styles.primaryBtn}
-              disabled={isImporting}
-              onClick={async () => {
-                const res = await scanNativeDeviceAudio(false);
-                if (res && res.added === 0) {
-                  showToast('No audio files found on this device yet', 'info');
-                }
-              }}
-            >
-              <RefreshCw size={18} />
-              <span>{isImporting ? 'Scanning...' : 'Rescan Device'}</span>
-            </button>
-          </div>
+          {!isImporting && (
+            <div className={styles.heroActions}>
+              <button
+                type="button"
+                className={styles.primaryBtn}
+                onClick={async () => {
+                  const res = await scanNativeDeviceAudio(false);
+                  if (res && res.failed > 0) {
+                    showToast(res.failedNames[0] || 'Could not scan device storage', 'error');
+                  } else if (res && res.added === 0) {
+                    showToast('No audio files found on this device yet', 'info');
+                  }
+                }}
+              >
+                <RefreshCw size={18} />
+                <span>Rescan Device</span>
+              </button>
+            </div>
+          )}
         </div>
       );
     }
@@ -97,8 +103,9 @@ export function HomeView() {
         </div>
         <h1 className={styles.heroTitle}>No songs yet</h1>
         <p className={styles.heroSub}>
-          Add local audio files on web to preview the player. On the Android app, all phone music
-          folders load automatically after granting permission.
+          You are viewing the <strong>web preview</strong>. Browsers block automatic phone storage
+          permissions — install the <strong>Android APK</strong> from GitHub Actions for the native
+          Allow/Deny popup and automatic folder scanning.
         </p>
 
         <div className={styles.heroActions}>

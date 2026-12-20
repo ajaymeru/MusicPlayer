@@ -58,6 +58,12 @@ export function PermissionGate() {
     }
   };
 
+  const title = isImporting
+    ? 'Loading your music...'
+    : permissionState === 'denied'
+    ? 'Music access is off'
+    : 'Allow access to your music';
+
   return (
     <div className={styles.screen} role="main" aria-label="Music permission">
       {renderInputs()}
@@ -68,20 +74,14 @@ export function PermissionGate() {
           <Music2 size={40} />
         </div>
 
-        <h1 className={styles.title}>
-          {isImporting
-            ? 'Loading your music...'
-            : permissionState === 'denied'
-            ? 'Music access is off'
-            : 'Allow access to your music'}
-        </h1>
+        <h1 className={styles.title}>{title}</h1>
 
         <p className={styles.subtitle}>
           {isImporting
             ? 'Scanning audio files and folders on this device.'
             : nativeAndroid
-            ? 'Allow SoundVault to access music and audio files on this device to show all your songs automatically.'
-            : 'On Android, SoundVault asks the OS permission once and loads every phone folder automatically. On web, choose a folder to preview.'}
+            ? 'Allow SoundVault to access music and audio files on this device to show all your songs, albums, and folders automatically.'
+            : 'Web browsers (Vercel URL) cannot show Android’s OS storage permission popup. Install the Android APK for automatic phone scanning, or choose a folder here to preview.'}
         </p>
 
         {isImporting ? (

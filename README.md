@@ -43,8 +43,10 @@ npm run preview
 Push this repo to GitHub and import it into Vercel — build command (`npm run build`), output directory (`dist`), and SPA routing (`vercel.json`) work automatically with zero extra setup.
 
 ## Build Android APK (Capacitor)
-The repo includes a ready-to-build Android project (`android/`) and native `LocalAudioScanner` plugin (`READ_MEDIA_AUDIO` + `MediaStore`):
-- **Via GitHub Actions (no Android Studio needed):** Push to GitHub and download `SoundVault-debug-apk` from the **Actions** tab (`.github/workflows/android-apk.yml`).
+> **Important:** The **Vercel URL** (`*.vercel.app`) is a **web preview** — Chrome/Safari browsers block websites from showing Android's native *"Allow access to music and audio?"* popup or scanning phone folders automatically. **To get the real native Allow/Deny popup and automatic phone scanning, install the Android APK below.**
+
+The repo includes a ready-to-build Android project (`android/`) and native `LocalAudioScanner` plugin (`READ_MEDIA_AUDIO` + `MediaStore` + live `ContentObserver`):
+- **Via GitHub Actions (no Android Studio needed):** Push to GitHub → open the **Actions** tab → open the latest **Build Android APK** run → download & install `SoundVault-debug-apk` (`app-debug.apk`) on your Android phone.
 - **Locally with Android Studio:**
   ```bash
   npm run cap:sync
