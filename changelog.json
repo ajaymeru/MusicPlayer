@@ -5,6 +5,25 @@
   "apkUrl": "https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk",
   "releases": [
     {
+      "version": "1.0.6",
+      "buildNumber": 7,
+      "date": "2026-12-20",
+      "title": "Full Android and browser back button navigation",
+      "summary": "Added full Android hardware/gesture back button and browser history navigation so pressing Back always returns to the previous screen instead of closing the app.",
+      "added": [
+        "Added native Android OnBackPressedCallback handler in MainActivity and minimizeApp() plugin helper.",
+        "Added tab history stack and lifted Album/Artist/Folder detail navigation into global UI store.",
+        "Added browser popstate history handling so Chrome/Safari back button works identically on web."
+      ],
+      "changed": [
+        "Pressing Back on Home while music is playing minimizes the app so playback keeps running in the notification shade; otherwise prompts 'Press back again to exit'."
+      ],
+      "fixed": [
+        "Fixed pressing the phone Back button inside an Album, Artist, Folder, Playlist, Settings, or modal closing the entire app immediately."
+      ],
+      "removed": []
+    },
+    {
       "version": "1.0.5",
       "buildNumber": 6,
       "date": "2026-12-20",

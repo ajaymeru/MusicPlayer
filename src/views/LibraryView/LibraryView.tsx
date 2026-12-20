@@ -34,14 +34,11 @@ const SEGMENTS: Array<{ id: LibrarySegment; label: string }> = [
   { id: 'favorites', label: 'Favorites' },
 ];
 
-interface GroupSelection {
-  type: 'album' | 'artist' | 'folder';
-  name: string;
-}
-
 export function LibraryView() {
   const segment = useUIStore((s) => s.librarySegment);
   const setSegment = useUIStore((s) => s.setLibrarySegment);
+  const selectedGroup = useUIStore((s) => s.selectedLibraryGroup);
+  const setSelectedGroup = useUIStore((s) => s.setSelectedLibraryGroup);
   const openPlaylistDetail = useUIStore((s) => s.openPlaylistDetail);
   const openPlaylistModal = useUIStore((s) => s.openPlaylistModal);
   const allTracks = useLibraryStore((s) => s.tracks);
@@ -52,7 +49,6 @@ export function LibraryView() {
 
   const [sortBy, setSortBy] = useState<SortOption>('title');
   const [sortDir, setSortDir] = useState<SortDirection>('asc');
-  const [selectedGroup, setSelectedGroup] = useState<GroupSelection | null>(null);
 
   const visibleTracks = useMemo(
     () =>

@@ -181,7 +181,8 @@ Core user requirement — designed for effortless bedtime use:
 | `FR-803` | **Dynamic Album Art Tint** | Toggle subtle background ambient color extracted from current track cover art inside Now Playing. | P1 |
 | `FR-804` | **Audio & Sleep Defaults** | Configure default sleep timer fade-out length and short-clip filter threshold. *(Playback speed always resets to `1x` on app restart.)* | P1 |
 | `FR-805` | **Music Access Status & Permissions** | Read-only **Auto-sync active** status with detected song count and **Manage App Permissions** button on Android. *(Local storage meter & playlist backup removed from Settings.)* | P1 |
-| `FR-806` | **In-App Update Modal** | Automatically checks `version.json` from the latest GitHub Release (silent when offline) comparing `version` and `buildNumber`. Prompts older Android APKs with an **Update Available** modal (`Download Update` / `Later` with 24h dismiss), plus a **Check for Updates** button in Settings. | P0 |
+| `FR-806` | **In-App Update Modal** | Automatically checks `version.json` on every launch (silent when offline) comparing `version` and `buildNumber`. Prompts older Android APKs with an **Update Available** modal (`Yes, Update Now` / `No, Later`), plus a **Check for Updates** button in Settings. | P0 |
+| `FR-807` | **Full Back Button & Gesture Navigation** | Intercepts Android hardware/edge-swipe Back (`OnBackPressedCallback`) and browser `popstate` cleanly: closes top-most modal/sheet → collapses Now Playing → exits Album/Artist/Folder/Playlist detail → returns through visited tabs → at root Home, minimizes while playing or double-presses to exit. | P0 |
 
 ---
 

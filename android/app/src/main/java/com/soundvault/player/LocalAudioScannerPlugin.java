@@ -61,10 +61,20 @@ public class LocalAudioScannerPlugin extends Plugin {
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private ContentObserver mediaObserver;
+    private static LocalAudioScannerPlugin activeInstance;
+
+    public static boolean dispatchBackPressed() {
+        if (activeInstance == null || !activeInstance.hasListeners("backButtonPressed")) {
+            return false;
+        }
+        activeInstance.notifyListeners("backButtonPressed", new JSObject());
+        return true;
+    }
 
     @Override
     public void load() {
         super.load();
+        activeInstance = this;
         registerMediaObserver();
         MusicNotificationService.setActionCallback((action, seekMs) -> {
             JSObject payload = new JSObject();
@@ -313,6 +323,14 @@ public class LocalAudioScannerPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void minimizeApp(PluginCall call) {
+        if (getActivity() != null) {
+            getActivity().moveTaskToBack(true);
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
     public void openAppSettings(PluginCall call) {
         Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
         Uri uri = Uri.fromParts("package", getContext().getPackageName(), null);
@@ -533,6 +551,9 @@ public class LocalAudioScannerPlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() {
+        if (activeInstance == this) {
+            activeInstance = null;
+        }
         MusicNotificationService.setActionCallback(null);
         if (mediaObserver != null) {
             try {

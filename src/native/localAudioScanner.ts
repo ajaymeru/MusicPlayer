@@ -51,6 +51,7 @@ export interface LocalAudioScannerPlugin {
   updateNotification(payload: NotificationPayload): Promise<void>;
   clearNotification(): Promise<void>;
   downloadAndInstallApk(payload: { url: string }): Promise<{ status: 'installer_launched' | 'needs_install_permission' }>;
+  minimizeApp(): Promise<void>;
   openAppSettings(): Promise<void>;
   addListener(
     eventName: 'mediaStoreChanged',
@@ -63,6 +64,10 @@ export interface LocalAudioScannerPlugin {
   addListener(
     eventName: 'updateDownloadProgress',
     listenerFunc: (event: { progress: number }) => void
+  ): Promise<PluginListenerHandle>;
+  addListener(
+    eventName: 'backButtonPressed',
+    listenerFunc: () => void
   ): Promise<PluginListenerHandle>;
 }
 

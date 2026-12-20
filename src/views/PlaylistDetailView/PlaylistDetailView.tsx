@@ -23,8 +23,7 @@ import styles from './PlaylistDetailView.module.scss';
 
 export function PlaylistDetailView() {
   const playlistId = useUIStore((s) => s.selectedPlaylistId);
-  const setActiveTab = useUIStore((s) => s.setActiveTab);
-  const setLibrarySegment = useUIStore((s) => s.setLibrarySegment);
+  const handleBack = useUIStore((s) => s.handleBack);
   const openPlaylistModal = useUIStore((s) => s.openPlaylistModal);
   const showToast = useUIStore((s) => s.showToast);
 
@@ -59,8 +58,7 @@ export function PlaylistDetailView() {
   }, [allTracks, playlist?.trackIds]);
 
   const goBack = () => {
-    setLibrarySegment('playlists');
-    setActiveTab('library');
+    handleBack();
   };
 
   if (!playlist) {
