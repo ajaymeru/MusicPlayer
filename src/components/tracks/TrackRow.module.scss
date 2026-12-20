@@ -5,10 +5,17 @@
 .row {
   display: flex;
   align-items: center;
-  gap: v.$space-1;
-  padding: v.$space-2 v.$space-2;
+  gap: 2px;
+  padding: v.$space-2 v.$space-1;
   border-radius: v.$radius-md;
+  min-width: 0;
+  width: 100%;
   transition: background-color v.$duration-fast v.$ease-swift;
+
+  @media (min-width: 400px) {
+    gap: v.$space-1;
+    padding: v.$space-2;
+  }
 
   &:hover {
     background: var(--bg-elevated);
@@ -33,9 +40,13 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: v.$space-3;
+  gap: v.$space-2;
   text-align: left;
   padding: 2px 0;
+
+  @media (min-width: 400px) {
+    gap: v.$space-3;
+  }
 
   &:active {
     transform: scale(0.99);
@@ -43,12 +54,16 @@
 }
 
 .index {
-  width: 24px;
+  width: 18px;
   @include m.flex-center;
   @include t.meta-text;
   @include t.tabular-nums;
   color: var(--text-muted);
   flex-shrink: 0;
+
+  @media (min-width: 400px) {
+    width: 24px;
+  }
 }
 
 .coverWrap {
@@ -87,8 +102,12 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: v.$space-1;
+  gap: 0;
   flex-shrink: 0;
+
+  @media (min-width: 400px) {
+    gap: v.$space-1;
+  }
 }
 
 .duration {
@@ -98,17 +117,21 @@
   margin-right: v.$space-1;
   display: none;
 
-  @media (min-width: 420px) {
+  @include m.respond-md {
     display: inline;
   }
 }
 
 .iconBtn {
   @include m.button-reset;
-  @include m.touch-target(36px);
+  @include m.touch-target(32px);
   @include m.pressable;
   border-radius: v.$radius-full;
   color: var(--text-secondary);
+
+  @media (min-width: 400px) {
+    @include m.touch-target(36px);
+  }
 
   &:hover {
     color: var(--text-primary);

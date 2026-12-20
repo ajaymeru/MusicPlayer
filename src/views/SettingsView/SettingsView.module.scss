@@ -28,7 +28,7 @@
   h2 {
     margin: 0;
     @include t.section-heading;
-    font-size: 1rem;
+    font-size: clamp(0.9rem, 3.6vw, 1rem);
     color: var(--text-primary);
   }
 }
@@ -112,7 +112,7 @@
   strong {
     display: block;
     @include t.row-title;
-    font-size: 0.875rem;
+    font-size: clamp(0.8rem, 3.4vw, 0.875rem);
     color: var(--text-primary);
   }
 
@@ -155,6 +155,7 @@
 .storageHeader {
   @include m.flex-between;
   gap: v.$space-2;
+  flex-wrap: wrap;
 }
 
 .storageTitle {
@@ -164,15 +165,19 @@
   @include t.meta-text;
   @include t.tabular-nums;
   color: var(--text-primary);
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .storageBadge {
   @include t.meta-text;
-  font-size: 0.6875rem;
+  font-size: clamp(0.64rem, 2.7vw, 0.7rem);
   color: var(--accent);
   background: var(--accent-soft);
-  padding: 2px v.$space-2;
+  padding: 3px v.$space-2;
   border-radius: v.$radius-full;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .meterTrack {

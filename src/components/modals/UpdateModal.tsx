@@ -67,11 +67,11 @@ export function UpdateModal({ update, onClose }: UpdateModalProps) {
 
         <div className={styles.actions}>
           <button type="button" className={styles.downloadBtn} onClick={handleYesUpdate}>
-            <Download size={18} />
-            <span>Yes, Update Now</span>
+            <Download size={16} />
+            <span>Update Now</span>
           </button>
           <button type="button" className={styles.laterBtn} onClick={onClose}>
-            No, Later
+            Later
           </button>
         </div>
       </div>

@@ -27,20 +27,31 @@
 .hero {
   display: flex;
   align-items: center;
-  gap: v.$space-4;
+  gap: v.$space-3;
+  min-width: 0;
+  width: 100%;
+
+  @media (min-width: 400px) {
+    gap: v.$space-4;
+  }
 }
 
 .heroMeta {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  flex: 1;
   min-width: 0;
 
   h1 {
     margin: 0;
     @include t.display-title;
-    font-size: 1.5rem;
+    font-size: clamp(1.05rem, 4.6vw, 1.5rem);
+    line-height: 1.24;
     color: var(--text-primary);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    @include m.line-clamp(2);
   }
 }
 

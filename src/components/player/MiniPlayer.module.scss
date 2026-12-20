@@ -67,7 +67,7 @@
 
 .title {
   @include t.row-title;
-  font-size: 0.875rem;
+  font-size: clamp(0.8rem, 3.4vw, 0.875rem);
   color: var(--text-primary);
   @include m.truncate;
 }

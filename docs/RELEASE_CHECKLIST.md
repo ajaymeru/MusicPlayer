@@ -7,7 +7,7 @@ Follow this checklist on **every update** so Vercel, `/releases.html`, `/version
 ## Quick Steps (Every Release)
 
 ### 1. Make & Verify Code Changes
-- Keep all styling inside global SCSS tokens (`src/styles/`).
+- Keep all styling inside global SCSS tokens (`src/styles/`) using fluid `clamp()` typography mixins (`_typography.scss`).
 - Avoid adding `REQUEST_INSTALL_PACKAGES` to `AndroidManifest.xml` (triggers Google Play Protect warnings).
 - Test locally:
   ```powershell

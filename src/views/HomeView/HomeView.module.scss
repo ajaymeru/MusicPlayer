@@ -18,8 +18,6 @@
 .greeting {
   margin: 0;
   @include t.display-title;
-  font-size: clamp(1.4rem, 5.8vw, 1.75rem);
-  line-height: 1.2;
   color: var(--text-primary);
 }
 
@@ -124,14 +122,14 @@
 
   strong {
     @include t.row-title;
-    font-size: clamp(0.78rem, 3.4vw, 0.875rem);
+    font-size: clamp(0.76rem, 3.3vw, 0.875rem);
     color: var(--text-primary);
     @include m.truncate;
   }
 
   small {
     @include t.meta-text;
-    font-size: 0.72rem;
+    font-size: clamp(0.66rem, 2.8vw, 0.72rem);
     color: var(--text-secondary);
     @include m.truncate;
   }
@@ -221,7 +219,7 @@
 
 .cardTitle {
   @include t.row-title;
-  font-size: 0.875rem;
+  font-size: clamp(0.78rem, 3.3vw, 0.875rem);
   color: var(--text-primary);
   @include m.truncate;
 }

@@ -5,6 +5,25 @@
   "apkUrl": "https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk",
   "releases": [
     {
+      "version": "1.0.7",
+      "buildNumber": 8,
+      "date": "2026-12-20",
+      "title": "Fluid responsive typography and clean mobile layouts",
+      "summary": "Converted global typography and component headings to fluid viewport-based clamp() sizing so titles, badges, track rows, and modal buttons fit cleanly across every phone width.",
+      "added": [],
+      "changed": [
+        "All global typography mixins in _typography.scss now scale smoothly with clamp() based on device width.",
+        "Updated Update Available modal buttons to crisp single-line labels (Update Now / Later) with responsive padding."
+      ],
+      "fixed": [
+        "Fixed long album, artist, folder, and playlist titles overflowing off the right edge on narrow or display-zoomed phones.",
+        "Fixed tight spacing and truncation inside TrackRow on compact screens.",
+        "Fixed Settings 'All Device Music' / 'Auto-sync active' wrapping awkwardly onto two lines.",
+        "Fixed Update Available badge glow clipping slightly at the top of the modal sheet."
+      ],
+      "removed": []
+    },
+    {
       "version": "1.0.6",
       "buildNumber": 7,
       "date": "2026-12-20",

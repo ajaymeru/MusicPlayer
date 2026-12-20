@@ -264,20 +264,22 @@ A clean, crisp **Light-first** interface (with an optional OLED Dark mode in Set
 | **Amber Gold** | `#FBBF24` | `#D97706` | Vintage hi-fi warmth |
 | **Indigo Pulse** | `#6366F1` | `#4F46E5` | Bold, modern depth |
 
-### 6.3 Typography
+### 6.3 Typography (Fluid Device-Width Scaling)
 
-- **Primary Font:** `Plus Jakarta Sans` (display/headings) paired with `Inter` (UI/body) — bundled locally or system-ui fallback (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`) for instant offline rendering.
+- **Primary Font:** `Plus Jakarta Sans` (display/headings) paired with `Inter` (UI/body) — system-ui fallback (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`) for instant offline rendering.
+- **Fluid Sizing:** Every typography mixin in `src/styles/_typography.scss` uses CSS **`clamp(min, preferred-vw, max)`** so headings, titles, rows, badges, and buttons scale cleanly across narrow/zoomed phones, standard phones, tablets, and desktops without clipping or wrapping awkwardly.
 - **Numeric Style:** `font-variant-numeric: tabular-nums;` on **all** track durations, seek timestamps, and sleep timer countdowns so digits never jitter while ticking.
 
-| Role | Size / Line-Height | Weight | Letter Spacing | Example |
+| Role | Fluid Size Range / Line-Height | Weight | Letter Spacing | Example |
 | :--- | :--- | :--- | :--- | :--- |
-| **Display / Screen Title** | `28px / 34px` | `700` (Bold) | `-0.02em` | "Good Evening", "Your Library" |
-| **Section Heading** | `18px / 24px` | `600` (SemiBold) | `-0.01em` | "Recently Played", "Up Next" |
-| **Now Playing Title** | `22px / 28px` | `700` (Bold) | `-0.015em` | Current song title (auto-marquee if long) |
-| **Track Row Title** | `15px / 20px` | `500` (Medium) | `0` | Song name in list |
-| **Body / Subtitle** | `13px / 18px` | `400` (Regular) | `0` | Artist • Album |
-| **Meta / Caption / Timer** | `12px / 16px` | `500` (Medium) | `+0.01em` | `03:42`, `15 min left` |
-| **Nav Tab Label** | `11px / 14px` | `600` (SemiBold) | `+0.02em` | Home, Search, Library |
+| **Display / Screen Title** | `clamp(1.25rem, 5.2vw, 1.75rem)` (`20–28px`) / `1.22` | `700` (Bold) | `-0.025em` | "Good Evening", "Your Library" |
+| **Section Heading** | `clamp(0.975rem, 3.9vw, 1.125rem)` (`15.6–18px`) / `1.32` | `600` (SemiBold) | `-0.01em` | "Recently Played", "Up Next" |
+| **Now Playing Title** | `clamp(1.1rem, 4.8vw, 1.375rem)` (`17.6–22px`) / `1.28` | `700` (Bold) | `-0.015em` | Current song title |
+| **Track Row Title** | `clamp(0.84rem, 3.5vw, 0.9375rem)` (`13.4–15px`) / `1.32` | `500` (Medium) | `0` | Song name in list |
+| **Body / Subtitle** | `clamp(0.8rem, 3.3vw, 0.875rem)` (`12.8–14px`) / `1.45` | `400` (Regular) | `0` | Descriptions, body copy |
+| **Subtitle (Metadata)** | `clamp(0.74rem, 3.1vw, 0.8125rem)` (`11.8–13px`) / `1.36` | `400` (Regular) | `0` | Artist • Album |
+| **Meta / Caption / Timer** | `clamp(0.69rem, 2.9vw, 0.75rem)` (`11–12px`) / `1.32` | `500` (Medium) | `+0.01em` | `03:42`, `15 min left` |
+| **Nav Tab Label** | `clamp(0.64rem, 2.7vw, 0.6875rem)` (`10.2–11px`) / `1.25` | `600` (SemiBold) | `+0.02em` | Home, Search, Library |
 
 ### 6.4 Spacing, Border Radius, Elevation & Iconography
 

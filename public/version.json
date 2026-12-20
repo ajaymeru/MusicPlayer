@@ -1,20 +1,20 @@
 {
-  "version": "1.0.6",
-  "buildNumber": 7,
-  "downloadUrl": "https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk?v=1.0.6&b=7",
+  "version": "1.0.7",
+  "buildNumber": 8,
+  "downloadUrl": "https://github.com/ajaymeru/MusicPlayer/releases/latest/download/SoundVault.apk?v=1.0.7&b=8",
   "changelogUrl": "https://musicplayer-phi-rouge.vercel.app/releases.html",
-  "notes": "Added full Android hardware/gesture back button and browser history navigation so pressing Back always returns to the previous screen instead of closing the app.",
-  "added": [
-    "Added native Android OnBackPressedCallback handler in MainActivity and minimizeApp() plugin helper.",
-    "Added tab history stack and lifted Album/Artist/Folder detail navigation into global UI store.",
-    "Added browser popstate history handling so Chrome/Safari back button works identically on web."
-  ],
+  "notes": "Converted global typography and component headings to fluid viewport-based clamp() sizing so titles, badges, track rows, and modal buttons fit cleanly across every phone width.",
+  "added": [],
   "changed": [
-    "Pressing Back on Home while music is playing minimizes the app so playback keeps running in the notification shade; otherwise prompts 'Press back again to exit'."
+    "All global typography mixins in _typography.scss now scale smoothly with clamp() based on device width.",
+    "Updated Update Available modal buttons to crisp single-line labels (Update Now / Later) with responsive padding."
   ],
   "fixed": [
-    "Fixed pressing the phone Back button inside an Album, Artist, Folder, Playlist, Settings, or modal closing the entire app immediately."
+    "Fixed long album, artist, folder, and playlist titles overflowing off the right edge on narrow or display-zoomed phones.",
+    "Fixed tight spacing and truncation inside TrackRow on compact screens.",
+    "Fixed Settings 'All Device Music' / 'Auto-sync active' wrapping awkwardly onto two lines.",
+    "Fixed Update Available badge glow clipping slightly at the top of the modal sheet."
   ],
   "removed": [],
-  "updatedAt": "2026-12-20T09:21:19.027Z"
+  "updatedAt": "2026-12-20T09:35:46.018Z"
 }
