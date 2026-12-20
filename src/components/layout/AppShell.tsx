@@ -5,6 +5,7 @@ import {
   Home,
   Library,
   Plus,
+  RefreshCw,
   Search,
   Settings,
   WifiOff,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import { BottomSheet } from '@/components/common/BottomSheet';
 import { useImportMusic } from '@/hooks/useImportMusic';
+import { isNativeAndroid } from '@/native/localAudioScanner';
 import { useLibraryStore } from '@/store/libraryStore';
 import { useUIStore } from '@/store/uiStore';
 import type { AppTab } from '@/types/music';
@@ -38,8 +40,10 @@ export function AppShell({ children, miniPlayer }: AppShellProps) {
   const permissionState = useLibraryStore((s) => s.permissionState);
   const linkedFolder = useLibraryStore((s) => s.linkedFolder);
   const reconnectFolderPermission = useLibraryStore((s) => s.reconnectFolderPermission);
+  const scanNativeDeviceAudio = useLibraryStore((s) => s.scanNativeDeviceAudio);
   const showToast = useUIStore((s) => s.showToast);
   const { openFilePicker, openFolderPicker, renderInputs } = useImportMusic();
+  const nativeAndroid = isNativeAndroid();
 
   const handleReconnect = async () => {
     const res = await reconnectFolderPermission();
@@ -87,14 +91,28 @@ export function AppShell({ children, miniPlayer }: AppShellProps) {
         </nav>
 
         <div className={styles.sideFooter}>
-          <button type="button" className={styles.sideImportBtn} onClick={openFilePicker}>
-            <Plus size={18} />
-            <span>Import Music</span>
-          </button>
-          <button type="button" className={styles.sideFolderBtn} onClick={openFolderPicker}>
-            <FolderPlus size={18} />
-            <span>Import Folder</span>
-          </button>
+          {nativeAndroid ? (
+            <button
+              type="button"
+              className={styles.sideFolderBtn}
+              disabled={isImporting}
+              onClick={() => void scanNativeDeviceAudio(false)}
+            >
+              <RefreshCw size={18} />
+              <span>Rescan Device</span>
+            </button>
+          ) : (
+            <>
+              <button type="button" className={styles.sideImportBtn} onClick={openFilePicker}>
+                <Plus size={18} />
+                <span>Import Music</span>
+              </button>
+              <button type="button" className={styles.sideFolderBtn} onClick={openFolderPicker}>
+                <FolderPlus size={18} />
+                <span>Import Folder</span>
+              </button>
+            </>
+          )}
         </div>
       </aside>
 
@@ -120,15 +138,34 @@ export function AppShell({ children, miniPlayer }: AppShellProps) {
           </div>
 
           <div className={styles.headerRight}>
-            <button
-              type="button"
-              className={styles.headerBtn}
-              onClick={openFilePicker}
-              aria-label="Import music files"
-              title="Import music files"
-            >
-              <Plus size={22} />
-            </button>
+            {nativeAndroid ? (
+              <button
+                type="button"
+                className={styles.headerBtn}
+                disabled={isImporting}
+                onClick={async () => {
+                  const res = await scanNativeDeviceAudio(false);
+                  if (res) {
+                    const removedPart = res.removed ? `, ${res.removed} removed` : '';
+                    showToast(`Synced: ${res.added} added${removedPart}`, 'success');
+                  }
+                }}
+                aria-label="Rescan device music"
+                title="Rescan device music"
+              >
+                <RefreshCw size={20} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={styles.headerBtn}
+                onClick={openFilePicker}
+                aria-label="Import music files"
+                title="Import music files"
+              >
+                <Plus size={22} />
+              </button>
+            )}
             <button
               type="button"
               className={`${styles.headerBtn} ${activeTab === 'settings' ? styles.headerBtnActive : ''}`}

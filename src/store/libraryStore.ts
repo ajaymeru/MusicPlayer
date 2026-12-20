@@ -28,6 +28,8 @@ import { computeFileFingerprint, generateId, sanitizeFolderPath } from '@/utils/
 import { useSettingsStore } from './settingsStore';
 
 const LINKED_META_KEY = 'linked_folder_meta';
+let mediaObserverAttached = false;
+let mediaObserverDebounce: number | null = null;
 
 interface DiscoveredFile {
   handle: FileSystemFileHandle;
@@ -125,6 +127,19 @@ export const useLibraryStore = create<LibraryStore>((set, get) => ({
       ]);
 
       try {
+        // Real-time auto-refresh when songs are downloaded/deleted on the phone
+        if (!mediaObserverAttached) {
+          mediaObserverAttached = true;
+          void LocalAudioScanner.addListener('mediaStoreChanged', () => {
+            if (mediaObserverDebounce !== null) {
+              window.clearTimeout(mediaObserverDebounce);
+            }
+            mediaObserverDebounce = window.setTimeout(() => {
+              void get().scanNativeDeviceAudio(true);
+            }, 1200);
+          });
+        }
+
         const perm = await LocalAudioScanner.checkAudioPermission();
         if (perm.granted) {
           set({

@@ -246,14 +246,18 @@ export function LibraryView() {
               <span>Sync</span>
             </button>
           )}
-          <button type="button" className={styles.smallBtn} onClick={openFolderPicker}>
-            <FolderPlus size={16} />
-            <span>Folder</span>
-          </button>
-          <button type="button" className={styles.smallBtnAccent} onClick={openFilePicker}>
-            <Plus size={16} />
-            <span>Import</span>
-          </button>
+          {!isNativeAndroid() && (
+            <>
+              <button type="button" className={styles.smallBtn} onClick={openFolderPicker}>
+                <FolderPlus size={16} />
+                <span>Folder</span>
+              </button>
+              <button type="button" className={styles.smallBtnAccent} onClick={openFilePicker}>
+                <Plus size={16} />
+                <span>Add</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -334,7 +338,9 @@ export function LibraryView() {
                 <p>
                   {segment === 'favorites'
                     ? 'Tap the heart on any song to save it here.'
-                    : 'No songs in your library yet. Tap Import to add local music.'}
+                    : isNativeAndroid()
+                    ? 'No songs found on this device.'
+                    : 'No songs yet. Select your music folder or files above.'}
                 </p>
               </div>
             ) : (

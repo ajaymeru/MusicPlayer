@@ -4,10 +4,13 @@ import android.Manifest;
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Intent;
+import android.database.ContentObserver;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Base64;
@@ -46,6 +49,35 @@ import java.util.concurrent.Executors;
 public class LocalAudioScannerPlugin extends Plugin {
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private ContentObserver mediaObserver;
+
+    @Override
+    public void load() {
+        super.load();
+        registerMediaObserver();
+    }
+
+    private void registerMediaObserver() {
+        if (mediaObserver != null) return;
+        mediaObserver = new ContentObserver(new Handler(Looper.getMainLooper())) {
+            @Override
+            public void onChange(boolean selfChange) {
+                super.onChange(selfChange);
+                if (getPermissionState(getActivePermissionAlias()) == PermissionState.GRANTED) {
+                    notifyListeners("mediaStoreChanged", new JSObject());
+                }
+            }
+        };
+        try {
+            getContext().getContentResolver().registerContentObserver(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                true,
+                mediaObserver
+            );
+        } catch (Exception ignored) {
+            // Safe fallback if observer cannot register
+        }
+    }
 
     private String getActivePermissionAlias() {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
@@ -146,8 +178,8 @@ public class LocalAudioScannerPlugin extends Plugin {
         }
 
         String[] projection = projectionList.toArray(new String[0]);
-        // Include all audio files >= 5 seconds across every folder (Music, Download, WhatsApp Audio, etc.)
-        String selection = MediaStore.Audio.Media.DURATION + " >= ?";
+        // Include all non-empty audio files >= 5 seconds across every folder (Music, Download, WhatsApp Audio, etc.)
+        String selection = MediaStore.Audio.Media.DURATION + " >= ? AND " + MediaStore.Audio.Media.SIZE + " > 0";
         String[] selectionArgs = new String[] { "5000" };
         String sortOrder = MediaStore.Audio.Media.DATE_ADDED + " DESC";
 
@@ -310,6 +342,14 @@ public class LocalAudioScannerPlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() {
+        if (mediaObserver != null) {
+            try {
+                getContext().getContentResolver().unregisterContentObserver(mediaObserver);
+            } catch (Exception ignored) {
+                // Ignore
+            }
+            mediaObserver = null;
+        }
         executor.shutdownNow();
         super.handleOnDestroy();
     }

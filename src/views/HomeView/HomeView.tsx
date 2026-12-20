@@ -6,6 +6,7 @@ import {
   Music2,
   Play,
   Plus,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
   TrendingUp,
@@ -13,6 +14,7 @@ import {
 import { CoverArt, PlaylistCollage } from '@/components/common/CoverArt';
 import { TrackRow } from '@/components/tracks/TrackRow';
 import { useImportMusic } from '@/hooks/useImportMusic';
+import { isNativeAndroid } from '@/native/localAudioScanner';
 import { useLibraryStore } from '@/store/libraryStore';
 import { usePlayerStore } from '@/store/playerStore';
 import { useUIStore } from '@/store/uiStore';
@@ -28,7 +30,11 @@ export function HomeView() {
   const setLibrarySegment = useUIStore((s) => s.setLibrarySegment);
   const openPlaylistDetail = useUIStore((s) => s.openPlaylistDetail);
   const openPlaylistModal = useUIStore((s) => s.openPlaylistModal);
+  const scanNativeDeviceAudio = useLibraryStore((s) => s.scanNativeDeviceAudio);
+  const isImporting = useLibraryStore((s) => s.isImporting);
+  const showToast = useUIStore((s) => s.showToast);
   const { openFilePicker, openFolderPicker, renderInputs } = useImportMusic();
+  const nativeAndroid = isNativeAndroid();
 
   const trackMap = useMemo(() => new Map(tracks.map((t) => [t.id, t])), [tracks]);
 
@@ -52,26 +58,57 @@ export function HomeView() {
   const recentlyAdded = useMemo(() => tracks.slice(0, 6), [tracks]);
 
   if (tracks.length === 0) {
+    if (nativeAndroid) {
+      return (
+        <div className={styles.emptyWrap}>
+          <div className={styles.heroBadge}>
+            <Music2 size={42} />
+          </div>
+          <h1 className={styles.heroTitle}>No songs found</h1>
+          <p className={styles.heroSub}>
+            Download or copy MP3, M4A, FLAC, WAV, or OGG files to your phone, and SoundVault will
+            show them here automatically.
+          </p>
+          <div className={styles.heroActions}>
+            <button
+              type="button"
+              className={styles.primaryBtn}
+              disabled={isImporting}
+              onClick={async () => {
+                const res = await scanNativeDeviceAudio(false);
+                if (res && res.added === 0) {
+                  showToast('No audio files found on this device yet', 'info');
+                }
+              }}
+            >
+              <RefreshCw size={18} />
+              <span>{isImporting ? 'Scanning...' : 'Rescan Device'}</span>
+            </button>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className={styles.emptyWrap}>
         {renderInputs()}
         <div className={styles.heroBadge}>
           <Music2 size={42} />
         </div>
-        <h1 className={styles.heroTitle}>Your music. Zero ads. 100% offline.</h1>
+        <h1 className={styles.heroTitle}>No songs yet</h1>
         <p className={styles.heroSub}>
-          Import MP3, M4A, FLAC, WAV, or OGG files directly from your device. Build playlists, queue
-          songs, and drift off with the sleep timer.
+          Add local audio files on web to preview the player. On the Android app, all phone music
+          folders load automatically after granting permission.
         </p>
 
         <div className={styles.heroActions}>
-          <button type="button" className={styles.primaryBtn} onClick={openFilePicker}>
-            <Plus size={20} />
-            <span>Import Music Files</span>
+          <button type="button" className={styles.primaryBtn} onClick={openFolderPicker}>
+            <FolderPlus size={20} />
+            <span>Select Music Folder</span>
           </button>
-          <button type="button" className={styles.secondaryBtn} onClick={openFolderPicker}>
-            <FolderPlus size={18} />
-            <span>Import Folder</span>
+          <button type="button" className={styles.secondaryBtn} onClick={openFilePicker}>
+            <Plus size={18} />
+            <span>Select Audio Files</span>
           </button>
         </div>
 
@@ -103,10 +140,12 @@ export function HomeView() {
             {tracks.length} {tracks.length === 1 ? 'song' : 'songs'} offline • Zero ads
           </p>
         </div>
-        <button type="button" className={styles.addChip} onClick={openFilePicker}>
-          <Plus size={16} />
-          <span>Add</span>
-        </button>
+        {!nativeAndroid && (
+          <button type="button" className={styles.addChip} onClick={openFilePicker}>
+            <Plus size={16} />
+            <span>Add</span>
+          </button>
+        )}
       </div>
 
       {/* Quick Shortcuts Grid */}

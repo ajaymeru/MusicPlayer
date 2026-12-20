@@ -1,4 +1,4 @@
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 
 export interface NativePermissionResult {
   granted: boolean;
@@ -33,6 +33,10 @@ export interface LocalAudioScannerPlugin {
   requestAudioPermission(): Promise<NativePermissionResult>;
   scanDeviceAudio(): Promise<NativeScanResult>;
   openAppSettings(): Promise<void>;
+  addListener(
+    eventName: 'mediaStoreChanged',
+    listenerFunc: () => void
+  ): Promise<PluginListenerHandle>;
 }
 
 export const LocalAudioScanner = registerPlugin<LocalAudioScannerPlugin>('LocalAudioScanner');
