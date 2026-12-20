@@ -1,18 +1,15 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import {
   Check,
-  Download,
   FolderOpen,
   Monitor,
   Moon,
   RefreshCw,
   ShieldCheck,
   Sun,
-  Upload,
 } from 'lucide-react';
 import { UpdateModal } from '@/components/modals/UpdateModal';
 import { isNativeAndroid } from '@/native/localAudioScanner';
-import { exportPlaylistsAsJson, parsePlaylistBackup } from '@/services/backupService';
 import {
   checkForAppUpdate,
   getCurrentAppVersion,
@@ -25,16 +22,16 @@ import type { AccentPreset, ThemeMode } from '@/types/music';
 import styles from './SettingsView.module.scss';
 
 const ACCENT_OPTIONS: Array<{ id: AccentPreset; label: string; swatch: string }> = [
-  { id: 'mint', label: 'Electric Mint', swatch: '#10d98a' },
-  { id: 'violet', label: 'Royal Violet', swatch: '#8b5cf6' },
-  { id: 'coral', label: 'Sunset Coral', swatch: '#fb7185' },
-  { id: 'cyan', label: 'Cyan Wave', swatch: '#22d3ee' },
-  { id: 'amber', label: 'Amber Gold', swatch: '#fbbf24' },
+  { id: 'mint', label: 'Electric Mint', swatch: '#059669' },
+  { id: 'violet', label: 'Royal Violet', swatch: '#7c3aed' },
+  { id: 'coral', label: 'Sunset Coral', swatch: '#e11d48' },
+  { id: 'cyan', label: 'Cyan Wave', swatch: '#0284c7' },
+  { id: 'amber', label: 'Amber Gold', swatch: '#d97706' },
 ];
 
-const THEME_OPTIONS: Array<{ id: ThemeMode; label: string; icon: typeof Moon }> = [
-  { id: 'dark', label: 'Dark', icon: Moon },
+const THEME_OPTIONS: Array<{ id: ThemeMode; label: string; icon: typeof Sun }> = [
   { id: 'light', label: 'Light', icon: Sun },
+  { id: 'dark', label: 'Dark', icon: Moon },
   { id: 'system', label: 'System', icon: Monitor },
 ];
 
@@ -54,14 +51,11 @@ export function SettingsView() {
   const setRememberPlaybackSpeed = useSettingsStore((s) => s.setRememberPlaybackSpeed);
 
   const tracks = useLibraryStore((s) => s.tracks);
-  const playlists = useLibraryStore((s) => s.playlists);
   const permissionState = useLibraryStore((s) => s.permissionState);
   const openNativeAppSettings = useLibraryStore((s) => s.openNativeAppSettings);
-  const importPlaylistsBatch = useLibraryStore((s) => s.importPlaylistsBatch);
   const showToast = useUIStore((s) => s.showToast);
 
   const nativeAndroid = isNativeAndroid();
-  const importRef = useRef<HTMLInputElement | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [foundUpdate, setFoundUpdate] = useState<RemoteVersionInfo | null>(null);
   const { version: appVersion, buildNumber: appBuild } = getCurrentAppVersion();
@@ -81,21 +75,6 @@ export function SettingsView() {
       }
     } finally {
       setCheckingUpdate(false);
-    }
-  };
-
-  const handleImportBackup = async (file: File | undefined) => {
-    if (!file) return;
-    try {
-      const parsed = await parsePlaylistBackup(file, tracks);
-      if (parsed.length === 0) {
-        showToast('No playlists found in backup file', 'warning');
-        return;
-      }
-      await importPlaylistsBatch(parsed);
-      showToast(`Imported ${parsed.length} playlist(s)`, 'success');
-    } catch {
-      showToast('Invalid playlist backup file', 'error');
     }
   };
 
@@ -234,42 +213,6 @@ export function SettingsView() {
           </button>
         </section>
       )}
-
-      <section className={styles.card}>
-        <h2>Playlists Backup</h2>
-        <div className={styles.backupActions}>
-          <button
-            type="button"
-            className={styles.actionBtn}
-            onClick={() => exportPlaylistsAsJson(playlists, tracks)}
-            disabled={playlists.length === 0}
-          >
-            <Download size={16} />
-            <span>Export Playlists</span>
-          </button>
-
-          <button
-            type="button"
-            className={styles.actionBtn}
-            onClick={() => {
-              if (importRef.current) {
-                importRef.current.value = '';
-                importRef.current.click();
-              }
-            }}
-          >
-            <Upload size={16} />
-            <span>Import Backup</span>
-          </button>
-          <input
-            ref={importRef}
-            type="file"
-            accept="application/json,.json"
-            hidden
-            onChange={(e) => void handleImportBackup(e.target.files?.[0])}
-          />
-        </div>
-      </section>
 
       <section className={styles.about}>
         <ShieldCheck size={18} />

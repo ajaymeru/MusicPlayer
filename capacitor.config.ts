@@ -9,7 +9,7 @@ const config: CapacitorConfig = {
     allowNavigation: [],
   },
   android: {
-    backgroundColor: '#0B0D10',
+    backgroundColor: '#F5F7FA',
     allowMixedContent: false,
   },
 };

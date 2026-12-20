@@ -3,12 +3,31 @@ import type { Track } from '@/types/music';
 import { getFallbackGradient } from '@/utils/artwork';
 import styles from './CoverArt.module.scss';
 
+type CoverSize = 'xs' | 'sm' | 'md' | 'lg' | 'hero' | 'fill';
+type CoverRounded = 'sm' | 'md' | 'lg' | 'xl';
+
+const SIZE_CLASS: Record<CoverSize, string> = {
+  xs: styles.sizeXs,
+  sm: styles.sizeSm,
+  md: styles.sizeMd,
+  lg: styles.sizeLg,
+  hero: styles.sizeHero,
+  fill: styles.sizeFill,
+};
+
+const ROUND_CLASS: Record<CoverRounded, string> = {
+  sm: styles.roundSm,
+  md: styles.roundMd,
+  lg: styles.roundLg,
+  xl: styles.roundXl,
+};
+
 interface CoverArtProps {
   src?: string;
   alt: string;
   seed?: string;
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'hero' | 'fill';
-  rounded?: 'sm' | 'md' | 'lg' | 'xl';
+  size?: CoverSize;
+  rounded?: CoverRounded;
   className?: string;
 }
 
@@ -24,7 +43,7 @@ export function CoverArt({
 
   return (
     <div
-      className={`${styles.cover} ${styles[`size_${size}`]} ${styles[`round_${rounded}`]} ${className}`}
+      className={`${styles.cover} ${SIZE_CLASS[size]} ${ROUND_CLASS[rounded]} ${className}`}
       style={!src ? { background: grad.css } : undefined}
     >
       {src ? (
@@ -40,7 +59,7 @@ interface PlaylistCollageProps {
   tracks: Track[];
   alt: string;
   size?: 'sm' | 'md' | 'lg' | 'fill';
-  rounded?: 'sm' | 'md' | 'lg' | 'xl';
+  rounded?: CoverRounded;
   className?: string;
 }
 
@@ -65,7 +84,7 @@ export function PlaylistCollage({
         src={uniqueCovers[0]}
         alt={alt}
         seed={alt}
-        size={size === 'fill' ? 'fill' : size}
+        size={size}
         rounded={rounded}
         className={className}
       />
@@ -74,7 +93,7 @@ export function PlaylistCollage({
 
   return (
     <div
-      className={`${styles.cover} ${styles.collage} ${styles[`size_${size}`]} ${styles[`round_${rounded}`]} ${className}`}
+      className={`${styles.cover} ${styles.collage} ${SIZE_CLASS[size]} ${ROUND_CLASS[rounded]} ${className}`}
       aria-label={alt}
     >
       {uniqueCovers.map((url, idx) => (

@@ -5,7 +5,7 @@ import type { AccentPreset, AppSettings, ThemeMode, TrackSource } from '@/types/
 const STORAGE_KEY = 'settings';
 
 const DEFAULT_SETTINGS: AppSettings = {
-  theme: 'dark',
+  theme: 'light',
   accentPreset: 'mint',
   dynamicArtTint: true,
   defaultFadeOutSeconds: 15,

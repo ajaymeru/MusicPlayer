@@ -8,6 +8,7 @@
   @include m.flex-center;
   background: var(--bg-overlay);
   border: 1px solid var(--border-subtle);
+  aspect-ratio: 1 / 1;
 }
 
 .img {
@@ -20,7 +21,7 @@
 .fallbackIcon {
   width: 42%;
   height: 42%;
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(255, 255, 255, 0.88);
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
 }
 
@@ -37,48 +38,59 @@
   display: block;
 }
 
-.size_xs {
+.sizeXs {
   width: 36px;
   height: 36px;
+  min-width: 36px;
+  min-height: 36px;
 }
 
-.size_sm {
+.sizeSm {
   width: 44px;
   height: 44px;
+  min-width: 44px;
+  min-height: 44px;
 }
 
-.size_md {
+.sizeMd {
   width: 48px;
   height: 48px;
+  min-width: 48px;
+  min-height: 48px;
 }
 
-.size_lg {
-  width: 64px;
-  height: 64px;
+.sizeLg {
+  width: clamp(64px, 18vw, 96px);
+  height: clamp(64px, 18vw, 96px);
+  min-width: 64px;
+  min-height: 64px;
 }
 
-.size_hero {
-  width: min(320px, 78vw);
-  height: min(320px, 78vw);
+.sizeHero {
+  width: clamp(220px, 72vw, 340px);
+  height: clamp(220px, 72vw, 340px);
+  max-width: 100%;
+  max-height: 42dvh;
 }
 
-.size_fill {
+.sizeFill {
   width: 100%;
+  height: auto;
   aspect-ratio: 1 / 1;
 }
 
-.round_sm {
+.roundSm {
   border-radius: v.$radius-sm;
 }
 
-.round_md {
+.roundMd {
   border-radius: v.$radius-md;
 }
 
-.round_lg {
+.roundLg {
   border-radius: v.$radius-lg;
 }
 
-.round_xl {
+.roundXl {
   border-radius: v.$radius-xl;
 }
